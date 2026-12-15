@@ -1,0 +1,9 @@
+/.parkproof/
+/build/
+/tutorial/lab/build/
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store
+node_modules/

@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build a QNX 8.0 message-passing lab in C. Reproduce two timeouts in QEMU and use process timestamps to distinguish them.">
+<title>Find the battery drain · ParkProof QNX lab</title>
+@@ICON@@
+<style>
+:root{color-scheme:dark;--paper:#161719;--panel:#222326;--raised:#303134;--ink:#f4f5f7;--sub:#adb1b8;--rule:#3b3d41;--brand:#00e496;--signal:#65caff;--amber:#ffb865;--button:#00e496;--mono:ui-monospace,Consolas,monospace}
+[data-theme=light]{color-scheme:light;--paper:#f5f6f7;--panel:#fff;--raised:#eceef0;--ink:#202225;--sub:#5b6067;--rule:#dfe2e5;--brand:#007b55;--signal:#006bc1;--amber:#a64b00;--button:#00df95}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,.row,.identity,.tools,button,a.download,.actions,nav,.steps,.bar,.status,.stats,.segment,.stepTitle{display:flex;align-items:center;gap:12px}
+header,.row,.actions,.status,.stepTitle{justify-content:space-between}
+header{padding:clamp(14px,3vh,32px) 4vw 0}
+.identity .brand{width:clamp(168px,14vw,220px);display:block}
+[data-theme=light] .monogram path:nth-child(1){fill:#00af87}
+[data-theme=light] .monogram path:nth-child(2){fill:#008c79}
+[data-theme=light] .monogram path:nth-child(3){fill:#008cbd}
+.identity span{border-left:1px solid var(--rule);padding-left:16px;font-size:1rem;color:var(--sub)}
+a{color:var(--brand);text-underline-offset:4px}
+button,a{touch-action:manipulation}
+button,a.download{cursor:pointer;font:600 .94rem/1.25 Arial,sans-serif;color:var(--ink);background:var(--raised);padding:11px 15px;justify-content:center;border-radius:8px;border:1px solid transparent;min-height:42px;text-decoration:none}
+button:hover:not(:disabled),a.download:hover{border-color:var(--brand)}
+button:disabled{cursor:default;opacity:.48}
+button.primary,a.primary{background:var(--button);color:#08281d}
+button.primary:hover,a.primary:hover{filter:brightness(1.06)}
+button.flat{background:none;padding-inline:7px;color:var(--sub)}
+.tools{gap:6px}
+.tools #localLab{border-radius:24px;font-size:.9rem;background:var(--panel);border-color:var(--rule);min-height:38px;padding:9px 16px}
+.tools button,.close{border-radius:50%;width:40px;min-height:40px;padding:8px;background:transparent}
+.tools svg,nav svg,.close svg,.play svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=light] .sun,[data-theme=dark] .moon,[data-theme=light] .night,[data-theme=dark] .day{display:none}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+main{width:min(92vw,1470px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,34vw,502px);gap:clamp(22px,4vw,64px);align-items:center;padding-block:20px}
+h1,h2,h3,p,pre{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.035em}
+h1{font-size:clamp(1.8rem,3vw,3.2rem)}
+h2{font-size:clamp(1.6rem,2.2vw,2.15rem)}
+h3{font-size:1.15rem}
+.muted,small,.lead{color:var(--sub)}
+small,.tag,.stat,.stepTitle,.traceInfo{font-size:.9rem}
+.visual{min-width:0;text-align:center}
+.tag,.stepTitle{font-weight:600;letter-spacing:.012em}
+.tag{color:var(--brand);display:block;margin-bottom:7px}
+.lead{max-width:56ch;margin:10px auto 0;text-wrap:balance}
+.car{width:min(100%,86vh);aspect-ratio:1000/560;margin:0 auto;position:relative}
+.car img,.car svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.car svg{overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.car path{vector-effect:non-scaling-stroke}
+.wire{stroke:var(--paper);stroke-width:7;opacity:.65}
+#sendLine{stroke:var(--signal);stroke-width:3}
+#replyLine{stroke:var(--brand);stroke-width:3;filter:drop-shadow(0 0 3px var(--brand))}
+.pulse{stroke:var(--signal);stroke-width:7;filter:drop-shadow(0 0 4px var(--signal))}
+.car .callout{stroke:var(--sub);stroke-width:1.3}
+.car text{fill:var(--ink);stroke:none;font:bold 24px Arial}
+.car .warning{stroke:var(--amber);stroke-width:4}
+.traceInfo{display:flex;justify-content:center;align-items:center;gap:14px;color:var(--sub);flex-wrap:wrap}
+.key{display:flex;align-items:center;gap:7px}
+.key:before{content:'';width:16px;height:3px;background:var(--signal);border-radius:3px}
+.key.reply:before{background:var(--brand)}
+.traceInfo button{font-size:inherit;min-height:30px;padding:3px 8px;border-radius:6px}
+.traceTools{display:flex;gap:6px}
+#events td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#events td:last-child{width:100%}
+#recordMeaning{font-weight:600}
+#records details pre{margin-top:12px}
+#scenario li{padding-left:4px}
+.panel{background:var(--panel);padding:clamp(20px,2.3vw,36px);border:1px solid var(--rule);border-radius:18px;box-shadow:0 10px 40px #00000009;min-width:0}
+.stepTitle{color:var(--sub)}
+.stepTitle b,.good{color:var(--brand)}
+.warn{color:var(--amber)}
+.steps{gap:6px;margin:13px 0 25px}
+.steps i{flex:1;height:4px;background:var(--raised);border-radius:6px}
+.steps .filled{background:var(--brand)}
+.page{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.page h2:focus{outline:none}
+.page pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem}
+.page .copybox pre{padding:39px 11px 10px;line-height:1.4}
+.page .row{gap:4px}
+.page .row button{font-size:.875rem}
+.page .row .segment button{padding-block:6px}
+#startTour{width:100%;margin-top:14px;gap:9px}
+#localRun{border-top:1px solid var(--rule);padding-top:12px}
+#localRun summary{font-weight:bold;font-size:.94rem;color:var(--ink)}
+#localRun>*+*{margin-top:12px}
+#localRun p{color:var(--sub)}
+#startTour{margin-top:0}
+.page .runHint{font-size:.9375rem}
+@media(min-width:801px){main:has(#localRun[open]) .visual{position:sticky;top:10vh;align-self:start}}
+@media(max-width:600px){nav button{min-width:0;padding-inline:0}}
+#startTour svg{width:17px;height:17px;fill:currentColor}
+#startTour:hover{border-color:var(--brand)}
+#judgeView .stepTitle{margin-bottom:18px;font-variant-numeric:tabular-nums}
+#judgeView .page{gap:14px}
+#tourCaption{min-height:6em}
+#tourFinding{border-left:3px solid;padding-left:12px;min-height:3em}
+#tourSeek{width:100%;margin:16px 0 0;accent-color:var(--brand);cursor:pointer;height:26px}
+#judgeView .actions{margin-top:5px;border:0;padding:0;gap:6px}
+#judgeView .stat{min-width:0;font-variant-numeric:tabular-nums}
+#judgeView .stat small{display:block;margin-top:4px}
+#tourClock{white-space:nowrap}
+.car text{paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+.car .tourLabel{font-size:clamp(26px,2vw,30px)}
+.car text.good{fill:var(--brand)}.car text.warn{fill:var(--amber)}
+.car text.sending{fill:var(--signal)}
+#cacheHeat{fill:currentColor;stroke:currentColor;stroke-width:1.4;opacity:.72;filter:drop-shadow(0 0 9px currentColor)}
+#meter text{font-size:31px;fill:currentColor}
+#meter .reading{font-size:44px}
+#cacheAction{position:absolute;left:55%;top:35%;transform:translate(-50%,-50%);border:2px solid var(--amber);background:transparent;border-radius:50%;width:max(8%,44px);aspect-ratio:1;box-shadow:0 0 18px #ffac2060}
+#cacheAction:hover,#cacheAction:focus-visible{background:#ffbc5433}
+#powerClue{padding-left:12px;border-left:3px solid currentColor}
+.meterTable tr[data-alert=yes]{color:var(--amber);font-weight:bold}
+.meterTable td,.meterTable th{font-variant-numeric:tabular-nums;padding:7px}
+@media(max-width:800px){
+ #meter text{font-size:40px}#meter .reading{font-size:48px}
+ nav button{font-size:.875rem}
+}
+@media(max-width:540px){
+ nav button{font-size:.78rem}nav{padding-inline:2px}
+ .car:has(#cacheAction:not([hidden])){width:min(100%,40vh)}
+}
+.page>p{color:var(--sub)}
+.page strong{color:var(--ink)}
+.segment{gap:4px;background:var(--paper);border-radius:9px;padding:4px}
+.segment button{flex:1;background:none;font-size:.9rem;padding-inline:6px;min-height:35px}
+.segment [aria-pressed=true]{background:var(--raised);color:var(--brand)}
+.stats{gap:8px}
+.stat{flex:1;border-radius:9px;background:var(--paper);color:var(--sub);padding:12px 14px}
+.stat b{display:block;font-size:1.04rem;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .good{color:var(--brand)}.stat .warn{color:var(--amber)}
+.actions{margin-top:21px;padding-top:16px;border-top:1px solid var(--rule)}
+.actions .primary{flex:1}
+.play{width:100%;gap:9px}
+#quiz{display:grid;gap:8px}
+#quiz button{text-align:left;justify-content:start;min-height:42px;font-weight:500;padding:10px 13px}
+#quiz [aria-pressed=true]{border-color:currentColor;color:var(--amber)}
+#quiz [aria-pressed=true][data-answer="1"]{color:var(--brand)}
+.feedback{font-size:1rem;line-height:1.45}
+#answer:empty{display:none}
+#baseline{min-height:4.35em}
+#explain{min-height:4.35em;border-left:3px solid var(--amber);padding-left:12px}
+dialog li+li{margin-top:10px}
+nav{justify-content:center;background:#101113;color:#fff;border-top:1px solid #303237;gap:clamp(6px,3vw,56px);padding:10px 4vw calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;color:#b6b9bf;gap:9px;min-width:100px}
+nav button[aria-current=step]{color:#00e496;background:#1b2e29}
+code,pre{font-family:var(--mono)}
+code{font-size:.91em;overflow-wrap:anywhere}
+pre{background:#101113;color:#e7eaed;line-height:1.6;font-size:.9rem;padding:15px;overflow:auto;border-radius:10px;tab-size:4}
+.copybox{position:relative;min-width:0}
+.copybox pre{padding-top:42px}
+.copybox button{position:absolute;right:8px;top:6px;min-height:30px;background:#303134;color:white;font-size:.88rem;padding:4px 12px}
+.dialogBody>*,.dialogBody section>*{margin-block:14px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:0 24px 18px;width:min(720px,94vw);max-height:85dvh}
+dialog::backdrop{background:#080a0dba;backdrop-filter:blur(6px)}
+dialog .bar{position:sticky;top:0;z-index:2;justify-content:space-between;padding:16px 0;background:var(--panel);border-bottom:1px solid var(--rule)}
+dialog .bar h2{font-size:1.35rem}
+.dialogBody section>h2{display:none}
+.note{border-left:3px solid var(--brand);padding:10px 16px}
+.digest{display:block;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--brand)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--rule)}
+.row{flex-wrap:wrap}
+@media(max-height:820px) and (min-width:801px){
+header{padding-top:12px}main{padding-block:12px}.car{width:min(100%,76vh)}.steps{margin:9px 0 17px}
+.page{gap:12px}.panel{padding:19px 22px}.actions{margin-top:14px;padding-top:11px}nav{padding-block:6px}
+.page[data-page=build]{gap:8px}
+}
+@media(max-width:965px){nav button{min-width:0}.identity span{display:none}.car text{font-size:31px}}
+@media(max-width:800px){
+body{grid-template-rows:auto 1fr auto}header{padding:10px 4vw 4px}.identity .brand{width:143px}
+main{display:flex;flex-direction:column;width:min(92vw,550px);padding:12px 0;gap:10px}
+.visual,.panel{width:100%}.tag,.lead{display:none}.car{width:min(100%,42vh)}.car text{font-size:35px}
+h1{font-size:1.6rem}h2{font-size:1.4rem}.traceInfo{gap:8px;font-size:.875rem}.tools #localLab{font-size:.88rem;padding:7px 12px}
+.panel{padding:15px 17px}.steps{margin:7px 0 12px}.page{gap:10px;line-height:1.4}.actions{margin-top:12px;padding-top:10px}
+nav{gap:2px;padding-inline:6px}nav button{flex:1;flex-direction:column;font-size:.875rem;gap:3px;padding:5px 0}
+nav svg{height:18px}.stat{padding:8px 11px}.stat b{font-size:1rem}.tools{gap:2px}
+}
+@media(max-width:540px){
+.tools #localLab{width:auto;padding:7px 9px;white-space:nowrap}.tools button{width:36px;min-height:36px}.car{width:min(100%,35vh)}
+.car text{font-size:43px}.traceInfo{font-size:.875rem}.traceInfo .key{display:none}
+#quiz button{font-size:.94rem}nav button{font-size:.82rem}.actions .primary{padding-inline:8px}
+}
+@media(max-width:800px) and (max-height:735px){
+main{padding:5px 0;gap:6px}.car{width:26vh}.car text{font-size:50px}
+h1{font-size:1.3rem}.panel{padding:12px 14px}.page{gap:8px}.stepTitle,.stat{font-size:.875rem}.actions{margin:9px 0 0;padding-top:8px}
+nav{padding-block:4px}.traceInfo button{min-height:24px}
+}
+@media(max-width:365px){.identity .brand{width:118px}.panel{padding-inline:11px}.stat{padding:7px}.stat b{font-size:.92rem}}
+@media(max-width:965px){.car .tourLabel{font-size:34px}}
+@media(max-width:800px){
+ #judgeView .page{gap:9px}#judgeView .stepTitle{margin-bottom:10px}
+ #judgeView .actions button{padding-inline:8px;font-size:.875rem}
+ #tourSeek{margin-top:7px}#tourCaption{min-height:0}
+ #judgeView .stat small{font-size:.875rem}
+ .car .tourLabel{font-size:40px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity" aria-label="ParkProof developer lab">@@BRAND@@<span>Developer lab</span></div>
+  <div class="tools">
+    <button data-sheet="help" aria-label="How to use this lab" title="How to use this lab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2c-1 .7-2 1.3-2 2.8M12 17h.01"/></svg></button>
+    <button id="theme" aria-label="Switch to light mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+        <path class="sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>
+      </svg>
+    </button>
+    <a hidden id="source" href="data:application/zip;base64,@@ARCHIVE@@" download="parkproof-ipc.zip">Download lab</a>
+  </div>
+</header>
+<main>
+  <section class="visual" aria-label="QNX message path">
+    <span class="tag">QNX 8.0 · Shutdown lab</span>
+    <h1 id="carTitle">Why is the battery draining?</h1>
+    <p class="lead" id="carLead">The EV is parked. One service never confirms shutdown. Follow its message, then use the power meter to check what stayed on.</p>
+    <div class="car">
+      <img class="night" src="@@NIGHT@@" alt="">
+      <img class="day" src="@@DAY@@" alt="">
+      <svg viewBox="0 0 1000 560" aria-hidden="true">
+        <path class="callout" d="M@@SENDER@@ L162 135 H87 M@@RECEIVER@@ L639 72 H744"/>
+        <text id="chargeLabel" x="87" y="120">Charge</text><text id="cacheLabel" x="639" y="57">Cache</text>
+        <path class="wire" d="@@ROUTE@@"/>
+        <path id="sendLine" pathLength="1" d="@@ROUTE@@"/>
+        <path id="replyLine" pathLength="1" d="@@ROUTE@@"/>
+        <path class="pulse" id="pulse" pathLength="1" d="@@ROUTE@@"/>
+        <path class="warning" id="blocked" d="M-9 -9L9 9M9 -9L-9 9"/>
+        <path id="cacheHeat" d="@@CACHE_MASK@@" style="display:none"/>
+        <g id="meter" style="display:none">
+          <text x="960" y="476" text-anchor="end">Simulated draw</text>
+          <text id="meterValue" class="reading" x="960" y="531" text-anchor="end"></text>
+        </g>
+      </svg>
+      <button hidden id="cacheAction" title="Clear the simulated Cache fault and retest" aria-label="Clear the simulated Cache fault and retest"></button>
+    </div>
+    
+    <div class="traceInfo">
+      <span class="key">Request</span><span class="key reply">Confirmation</span>
+      <span id="origin">QNX recording</span>
+      <span class="traceTools"><button data-sheet="scenario">How it works</button><button data-sheet="records">View trace</button></span>
+    </div>
+  </section>
+  <section class="panel" id="exercise" aria-label="Current exercise">
+    <div class="stepTitle"><b id="progress">Step 1 of 6</b><span id="duration">No setup needed</span></div>
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="page" data-page="build">
+      <h2 tabindex="-1">Run the shutdown test</h2>
+      <p>Can the car still draw power after every service says it switched off? ParkProof checks both the software confirmations and the battery draw.</p>
+      <button id="startTour" class="primary"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg>Watch the 60-second demo</button>
+      <p class="runHint">No installation needed. The demo combines recorded QNX messages with a simulated power meter.</p>
+      <details id="localRun">
+        <summary>Run the C example locally · 20 min</summary>
+        <p>Reproduce the messages in QEMU, a virtual computer. The power simulation stays in this page.</p>
+        <p><strong>1. Check your tools.</strong> Use Linux, licensed QNX SDP 8.0 for x86-64, QEMU, Make and Node 24.</p>
+        <div class="row"><button id="downloadKit">Download source ZIP</button><button class="flat" data-sheet="setup">Check tools</button></div>
+        <p><strong>2. Build and run.</strong> Extract the ZIP. Open Bash in its folder. Adjust the first line to your QNX installation.</p>
+        <pre data-copy>source "$HOME/qnx800/qnxsdp-env.sh"
+make image
+node run.mjs
+node run.mjs 250</pre>
+        <p><strong>3. Check the results.</strong> Each run prints three PASS lines, including the two expected timeouts. Open <code>build/trace-250.json</code> to compare your own timings.</p>
+        <div class="row"><button id="import">Open my trace</button><button class="flat" data-sheet="run">Expected results</button></div>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <div id="notice" class="warn" role="alert" hidden></div>
+      </details>
+    </div>
+    <div class="page" data-page="observe" hidden>
+      <h2 tabindex="-1">Watch a healthy shutdown signal</h2>
+      <p>Two programs represent car services. <strong>Charge</strong> sends test number 42. <strong>Cache</strong> logs the number and sends it back to confirm delivery.</p>
+      <div class="stats">
+        <div class="stat">Charge<b id="tx">Ready</b></div>
+        <div class="stat">Cache<b id="rx">Listening</b></div>
+      </div>
+      <p class="feedback" id="baseline" aria-live="polite"></p>
+    </div>
+    <div class="page" data-page="compare" hidden>
+      <h2 tabindex="-1">Compare two failures</h2>
+      <p>Charge reports the same error twice. Switch between the runs. Look for a <strong>receipt</strong>, the timestamp Cache saves when it gets 42.</p>
+      <div class="segment" role="group" aria-label="Failure case">
+        <button data-mode="1">Never received</button><button data-mode="2">No confirmation</button>
+      </div>
+      <div class="stats">
+        <div class="stat">Charge waited<b id="elapsed"></b></div>
+        <div class="stat">Cache receipt<b id="phases"></b></div>
+      </div>
+      <div class="feedback" id="explain" aria-live="polite"></div>
+      <div class="row"><small>Timeout budget</small><div class="segment" role="group" aria-label="Timeout budget"><button id="original">1,000 ms</button><button id="short">250 ms</button></div></div>
+    </div>
+    <div class="page" data-page="challenge" hidden>
+      <h2 tabindex="-1">Read the evidence</h2>
+      <p id="question"></p>
+      <div id="quiz" role="group" aria-label="Choose a diagnosis">
+        <button data-answer="0">Cache never got the request.</button>
+        <button data-answer="1">Cache got it. Completion is unknown.</button>
+        <button data-answer="2">Cache finished the work.</button>
+      </div>
+      <div id="answer" role="status"></div>
+    </div>
+    <div class="page" data-page="power" hidden aria-live="polite">
+      <h2 id="powerTitle" tabindex="-1"></h2>
+      <p id="powerText"></p>
+      <div class="stats">
+        <div class="stat">Final draw<b id="powerWatts"></b></div>
+        <div class="stat">Over 12 hours<b id="powerEnergy"></b></div>
+      </div>
+      <div id="powerClue"></div>
+      <div class="row"><button class="flat" data-sheet="meterDetail" id="meterDetailButton">Meter readings</button><button class="flat" id="resetPower">Reset fault</button></div>
+    </div>
+    <div class="page" data-page="send" hidden>
+      <h2 tabindex="-1">Find the missing call</h2>
+      <p>Follow the calls in <code>ipc.c</code>. Compare what Charge waits for with what Cache actually does.</p>
+      <div class="segment" role="group" aria-label="Study the C source"><button id="clientCode">Charge · Client</button><button id="serverCode">Cache · Server</button></div>
+      <pre id="snippet"></pre>
+      <div class="feedback" id="codeHint"></div>
+      <div class="row"><button class="flat" id="walk">Explain this code</button><button class="flat" data-sheet="sourceCode">Full ipc.c</button></div>
+    </div>
+    <div class="actions">
+      <button id="back" class="flat">Back</button>
+      <button id="replay" class="flat" hidden>Replay</button>
+      <button id="next" class="primary">Start the interactive lab</button>
+    </div>
+  </section>
+  <section class="panel" id="judgeView" aria-label="Guided judge walkthrough" hidden>
+    <div class="stepTitle"><b id="tourStage"></b><span id="tourClock" role="timer"></span></div>
+    <div class="page" aria-live="polite">
+      <h2 id="tourTitle"></h2>
+      <p id="tourCaption"></p>
+      <div class="stats">
+        <div class="stat"><span id="tourTxName">Charge</span><b id="tourTx"></b><small id="tourElapsed"></small></div>
+        <div class="stat"><span id="tourRxName">Cache</span><b id="tourRx"></b><small id="tourReceipt"></small></div>
+      </div>
+      <div id="tourFinding"></div>
+    </div>
+    <input id="tourSeek" aria-label="Walkthrough position in seconds" type="range" min="0" max="60" value="0" step="0.1">
+    <div class="actions">
+      <button id="tourToggle" class="primary">Pause</button>
+      <button id="tourRestart">Restart</button>
+      <button id="tourExit" class="flat">Exit tour</button>
+    </div>
+  </section>
+</main>
+<nav aria-label="Codelab steps">
+  <button data-step="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>Run</button>
+  <button data-step="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>Watch</button>
+  <button data-step="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Compare</button>
+  <button data-step="3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>Diagnose</button>
+  <button data-step="4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="17" height="12" rx="2"/><path d="M22 10v4M12 8l-3 4h3l-3 4"/></svg>Power</button>
+  <button data-step="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>Code</button>
+</nav>
+<dialog id="sheet" aria-labelledby="sheetHeading">
+  <div class="bar"><h2 id="sheetHeading"></h2><button class="close" aria-label="Close" id="dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <div class="dialogBody">
+    <section hidden id="meterDetail" data-title="One meter, six loads">
+      <p>ParkProof simulates six loads at 1 W each. Each row shows the shared meter just after one shutdown command. Both tests have six acknowledgments.</p>
+      <table class="meterTable"><thead><tr><th>Switch off</th><th>Fault</th><th>Retest</th></tr></thead><tbody id="meterRows"></tbody></table>
+      <p class="note" id="meterConclusion"></p>
+      <p>The model tries 22 possibilities covering zero, one or two stuck loads. It compares the expected readings with the meter at every tick. Only Cache fits the faulty run.</p>
+      <p>The retest removes the simulated stuck load. At 1 W for 12 hours the extra energy would be 12 Wh. This example counts only the six loads. The QNX example records messages and never measures a real battery.</p>
+    </section>
+    <section hidden id="scenario" data-title="From a parked EV to two QNX programs">
+      <h3>Why a missing confirmation matters</h3>
+      <p>Imagine parking an EV. The shutdown controller asks a service to finish its work. One second passes without an answer. Did the command fail to arrive, or is the service already doing the work? Sending it again could repeat an operation.</p>
+      <h3>What you’re watching</h3>
+      <p>We ran two C programs on QNX 8.0 inside QEMU, a virtual computer. We chose 42 so you can match the request, the receipt and the reply. It has no special meaning to QNX.</p>
+      <ol>
+        <li><strong>Charge sends.</strong> It sets a time limit with <code>TimerTimeout</code> and calls <code>MsgSend</code>. The blue line represents the request.</li>
+        <li><strong>Cache receives.</strong> When <code>MsgReceive</code> returns the request, Cache records its own timestamp. This receipt is a log entry you can check independently.</li>
+        <li><strong>Cache replies.</strong> <code>MsgReply</code> sends 42 back along the green line. Without a receiver or a reply, Charge gets the same timeout error, <code>ETIMEDOUT</code>.</li>
+      </ol>
+      <p>We recorded a healthy exchange and both failures at two time limits. The browser animates those six recordings in slow motion. Choose <strong>View trace</strong> to see measured times, or expand <strong>Run the C example locally</strong> on the Run screen to generate your own.</p>
+      <h3>How ParkProof uses this</h3>
+      <p>Even when all six services confirm shutdown, one simulated load can stay on. In Power, ParkProof compares the shared meter with the expected drop after each command. Select the highlighted Cache hardware to clear its simulated fault and verify a clean shutdown.</p>
+      <div class="row"><button data-sheet="help">Lab instructions</button><button data-sheet="records">Read the evidence</button></div>
+    </section>
+    <section hidden id="records" data-title="QNX trace">
+      <p id="traceName"></p>
+      <div class="segment" role="group" aria-label="Inspect a capture"><button data-record="0">Confirmed</button><button data-record="1">Never received</button><button data-record="2">No confirmation</button></div>
+      <p id="recordMeaning" class="note"></p>
+      <table id="events"><thead><tr><th>Elapsed</th><th>What happened</th></tr></thead><tbody>
+        <tr><td>0 ms</td><td>Charge starts timing request 42.</td></tr>
+        <tr><td id="recordRx"></td><td id="recordEvent"></td></tr>
+        <tr><td id="recordEnd"></td><td id="recordResult"></td></tr>
+      </tbody></table>
+      <p id="recordAction"></p>
+      <details><summary>Raw QNX events and process IDs</summary>
+        <p id="processes"></p><p id="summary"></p>
+        <pre id="raw"></pre>
+        <p>Raw timestamps are in nanoseconds. The table subtracts the client’s start time and divides by 1,000,000.</p>
+      </details>
+    </section>
+    <section hidden id="help" data-title="How to use this lab">
+      <p>For a one-minute overview, choose <strong>Watch the 60-second demo</strong> on the Run screen. Pause or drag the timeline to inspect any exchange. Opening help or a trace pauses the tour. Choose Resume to continue.</p>
+      <p>Find out why two failures both look like <code>ETIMEDOUT</code>, then check for battery drain. The whole browser lab works without installation.</p>
+      <ol>
+        <li>Choose <strong>Play one exchange</strong> to replay one recorded request. Look for a receipt and a confirmation.</li>
+        <li>In <strong>Compare</strong>, switch between the failures. Then shorten the wait to 250 ms.</li>
+        <li>Use the receipt to answer <strong>Diagnose</strong>. An acknowledgment alone cannot prove that a physical load switched off.</li>
+        <li>In <strong>Power</strong>, restore communication, locate the simulated drain and select the highlighted component to retest.</li>
+        <li>In <strong>Code</strong>, inspect what each process did.</li>
+        <li>Allow about 20 minutes for the optional local C exercise on <strong>Run</strong>. Bring your own licensed SDK to generate fresh traces.</li>
+      </ol>
+      <p>Charge and Cache are two QNX processes in a virtual machine. The car illustrates their exchange. This lab plays six recordings in slow motion and reads your own traces locally.</p>
+      <div class="row"><button data-sheet="debug">Troubleshooting</button><button data-sheet="setup">Build guide</button></div>
+    </section>
+    <section hidden id="sourceCode" data-title="ipc.c"><pre data-copy>@@SOURCE@@</pre></section>
+    <section hidden id="setup" data-title="Build the guest">
+<h2>Build the guest</h2>
+<p>You’ll use two processes to send one numbered request. The Charge process plays the client. Cache owns the server channel. These are small stand-ins for vehicle services.</p>
+<p>For the hands-on steps, use a Linux host with Bash, GNU Make, Node.js 24, <code>qemu-system-x86_64</code> and a licensed <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html">QNX SDP 8.0 installation</a> with x86-64 support. The recordings above work without the toolchain.</p>
+<p>Expand <strong>Run the C example locally</strong> on Run and choose <strong>Download source ZIP</strong>. Extract the ZIP into an empty directory and open a terminal there. Disk images and SDK files stay on your machine.</p>
+<small class="digest">Source ZIP · SHA-256<br>@@DIGEST@@</small>
+<pre data-copy>source "$HOME/qnx800/qnxsdp-env.sh"
+command -v qcc mkifs make node qemu-system-x86_64
+make image</pre>
+<p>Adjust the first path to your installation. The middle command should print five executable paths. The Makefile uses <code>qcc -Vgcc_ntox86_64</code> to cross-compile <code>ipc.c</code>. Then <code>mkifs</code> combines the binary, kernel, libraries and serial driver using <code>lab.build</code>.</p>
+<div class="note"><b>Checkpoint</b> &nbsp; Look for <code>build/ipc-lab</code> and <code>build/lab.ifs</code>. The second file boots directly as a multiboot image. The guest needs no network or SSH.</div>
+</section>
+<section hidden id="clientC" data-title="Bound the client wait">
+<h2>Bound the wait</h2>
+<p>Open <code>ipc.c</code>. The server creates a channel with <code>ChannelCreate(0)</code> before <code>fork()</code>. The child uses the server PID and channel ID to obtain its own connection ID with <code>ConnectAttach()</code>.</p>
+<p>Follow <code>client()</code>. It sends the integer 42 and expects Cache to echo 42. A client can wait for a receiver or, after the handoff, wait for a reply. Arm both states with one timeout budget.</p>
+<pre data-copy>@@CLIENT@@</pre>
+<p><a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html">TimerTimeout</a> applies to the next kernel call on this thread. Set it immediately before <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html">MsgSend</a>. Even a log statement in between can consume the timeout by entering the kernel. Save <code>errno</code> on failure before taking another timestamp.</p>
+<div class="note"><b>Predict</b> &nbsp; If the server receives the message and never replies, which timeout flag covers the remaining wait?</div>
+<details><summary>Check the prediction</summary><p><code>_NTO_TIMEOUT_REPLY</code>. With only the send flag, the client could wait indefinitely after delivery. This lab uses <code>ChannelCreate(0)</code>. A channel with <code>_NTO_CHF_UNBLOCK</code> can send the server an unblock pulse instead, requiring server-side handling after receipt.</p></details>
+</section>
+<section hidden id="serverC" data-title="Trace the server">
+<h2>Trace the server</h2>
+<p>In <code>serve()</code>, Cache records a receipt on its serial console before it decides whether to reply. This independent record is how we can prove receipt even when the client times out.</p>
+<pre data-copy>@@SERVER@@</pre>
+<p>A positive <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreceive.html">MsgReceive</a> result identifies a message. Zero indicates a pulse. This exercise expects only one ordinary message, so it rejects pulses, errors, incorrect lengths and unexpected senders. The server uses the receive ID in <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreply.html">MsgReply</a>. A successful client also verifies the echoed value.</p>
+<p>In <code>main()</code>, the server can skip <code>serve()</code> entirely, or enter it with the reply disabled. Either way it keeps the channel open until the child exits. Closing it early would change the experiment.</p>
+
+</section>
+<section hidden id="run" data-title="Run the three cases">
+<h2>Run the three cases</h2>
+<p>In the extracted folder, run the driver. It boots one disposable QEMU guest for each behavior, sends the mode and timeout over serial and checks the returned records.</p>
+<pre data-copy>node run.mjs</pre>
+<p>You should see three PASS lines and a path to <code>build/trace-1000.json</code>. PASS means the observed sequence matched the test, including the two intentional timeouts.</p>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Server receipt</th><th>Client result</th><th>Elapsed</th></tr></thead><tbody id="observed"></tbody></table></div>
+<small>Reference capture · QNX 8.0.0 · x86-64 QEMU · 1,000 ms budget</small>
+<h3>Change one variable</h3>
+<p>Keep the same executable. Reduce the client budget to 250 milliseconds and predict which rows will change most.</p>
+<pre data-copy>node run.mjs 250</pre>
+<p>Return to the Run step and choose <strong>Open my trace</strong>. Select <code>build/trace-250.json</code>. Compare with the original 1,000 ms recording. Both timeout durations should shrink by roughly 750 ms. The successful round trip follows service and scheduling time.</p>
+<p>Calculate elapsed time with <code>(end − start) / 1,000,000</code> for nanoseconds to milliseconds. Subtract the integer timestamps before converting. The client starts timing just before arming the timer and stops after the call returns. Logging, clock granularity, scheduling and emulation affect the result. Compare timestamps only within a single boot.</p>
+<details><summary>How does the driver verify a run?</summary><p>The checker matches mode, budget, process IDs and request 42. It checks the order of timestamps, verifies a receipt when expected, rejects early timeouts and requires a final cleanup record. A 12-second guest alarm and a separate 22-second host watchdog bound the exercise. Neither counts as a successful timeout test.</p></details>
+</section>
+<section hidden id="debug" data-title="Troubleshooting">
+<h2>Troubleshooting</h2>
+<details><summary>qcc or mkifs is missing</summary><p>Source the environment script in the same Bash session that runs Make. Confirm that your licensed installation includes the compiler and x86-64 target files. If you relocate the SDK, use its actual path.</p></details>
+<details><summary>QEMU exits before LAB_READY</summary><p>Run <code>make image</code> in the lab directory and check <code>qemu-system-x86_64 --version</code>. The driver uses software emulation. Inspect the last serial lines printed with the error for missing boot files.</p></details>
+<details><summary>The watchdog fired or the receipt failed validation</summary><p>Restore the original source, check the channel flags and ensure both timeout flags are armed immediately before MsgSend. Rebuild with <code>make -B image</code> and retry with the default budget. A busy host can make very short budgets unreliable.</p></details>
+<details><summary>My trace will not open</summary><p>Select the JSON file produced by a completed run of this lab. A ParkProof release report or raw terminal log has a different structure. The previous valid trace stays visible after a rejected import.</p></details>
+</section>
+  </div>
+</dialog>
+<script>
+@@CHECK@@
+const samples=@@SAMPLES@@
+const $=id=>document.getElementById(id)
+const cases=['Confirmed','Never received','No confirmation']
+let data=samples[0], mode=0
+const format=n=>n.toFixed(3)+' ms'
+function theme(mode){
+  document.documentElement.dataset.theme=mode
+  $('theme').setAttribute('aria-label','Switch to '+(mode==='dark'?'light':'dark')+' mode')
+}
+try{theme(localStorage.getItem('parkproof-mode')==='light'?'light':'dark')}catch{theme('dark')}
+$('theme').onclick=()=>{
+  theme(document.documentElement.dataset.theme==='dark'?'light':'dark')
+  try{localStorage.setItem('parkproof-mode',document.documentElement.dataset.theme)}catch{}
+}
+let animation,tour=null
+function wireFrame(rx,ack){
+  const path=$('sendLine'),reply=$('replyLine'),pulse=$('pulse'),cross=$('blocked')
+  const length=path.getTotalLength(),end=rx?1:.47
+  const stop=path.getPointAtLength(length*end)
+  cross.setAttribute('transform',`translate(${stop.x} ${stop.y})`)
+  path.style.display=reply.style.display=''
+  return t=>{
+    const sent=Math.min(end,t*2.25)
+    const back=ack?Math.max(0,(t-.55)/.45):0
+    path.style.visibility=sent?'visible':'hidden'
+    reply.style.visibility=back?'visible':'hidden'
+    path.setAttribute('stroke-dasharray',sent+' 1')
+    reply.setAttribute('stroke-dasharray',`0 ${1-back} ${back} 1`)
+    const left=back?1-back:Math.max(0,sent-.1)
+    const size=back?Math.min(.1,back):Math.min(sent,.1)
+    pulse.style.stroke=back?'var(--brand)':'var(--signal)'
+    pulse.style.display=t===1||!size?'none':''
+    pulse.setAttribute('stroke-dasharray',`0 ${left} ${size} 1`)
+    cross.style.display=!ack&&t===1?'':'none'
+  }
+}
+function trace(rx,ack){
+  cancelAnimationFrame(animation)
+  const paint=wireFrame(rx,ack)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const start=performance.now()
+  function draw(now){
+    const t=reduced?1:Math.max(0,Math.min(1,(now-start)/2200))
+    paint(t)
+    baselineProgress(t)
+    if(t<1)animation=requestAnimationFrame(draw)
+  }
+  draw(start)
+}
+const all=q=>Array.from(document.querySelectorAll(q))
+const pages=all('[data-page]')
+let step=0,played=false,playing=false,correct=false,side=0
+const fmt=r=>r.received===null?'Absent':format(r.received)
+function sheet(id){
+  if(tour)pauseTour()
+  for(const panel of all('.dialogBody>section'))panel.hidden=panel.id!==id
+  $('sheetHeading').textContent=$(id).dataset.title
+  if(!$('sheet').open)$('sheet').showModal()
+  $('sheet').scrollTop=0
+  $('dismiss').focus()
+}
+$('dismiss').onclick=()=>$('sheet').close()
+all('[data-sheet]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.sheet==='records')records(mode)
+  sheet(b.dataset.sheet)
+})
+function records(index){
+  const r=inspect(data)[index]
+  $('recordMeaning').textContent=[
+    'Healthy exchange. Charge got back the same number it sent.',
+    'Send timeout. In this test Cache never accepts the message.',
+    'Reply timeout. The receipt proves that Cache got the request.'
+  ][index]
+  $('recordRx').textContent=fmt(r)
+  $('recordEvent').textContent=index===1?'Cache logged no receipt.':'Cache logged receipt of 42.'
+  $('recordEnd').textContent=format(r.elapsed)
+  $('recordResult').textContent=index?'Charge reports ETIMEDOUT.':'Charge verifies the reply is 42.'
+  $('recordAction').textContent=[
+    'Select Never received and No confirmation. The final error is identical. Which middle row changes?',
+    'Look at the receiver first. This run deliberately skips MsgReceive. In a real system also check that the server log is complete.',
+    'Inspect what happened after MsgReceive. Here we skipped MsgReply. Check whether work finished before retrying it.'
+  ][index]
+  $('traceName').textContent=$('origin').textContent+' · '+cases[index]
+  all('[data-record]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.record===index)))
+  $('processes').textContent='Charge · PID '+r.client+'    /    Cache · PID '+r.server
+  $('summary').textContent='Receipt · '+fmt(r)+'    /    '+(index?'ETIMEDOUT':'ACK 42')+' at '+format(r.elapsed)
+  $('raw').textContent=JSON.stringify(data[index],null,2)
+}
+all('[data-record]').forEach(b=>b.onclick=()=>records(+b.dataset.record))
+function setCode(server){
+  side=Number(server)
+  $('clientCode').setAttribute('aria-pressed',String(!server))
+  $('serverCode').setAttribute('aria-pressed',String(!!server))
+  $('snippet').textContent=server?
+    'MsgReceive(…)\nLog receipt of 42\nIf enabled, MsgReply(…)':
+    'TimerTimeout(…)\nMsgSend(…)\nCheck status and errno'
+  $('codeHint').textContent=server?
+    'Cache logs receipt before deciding whether to reply. Withhold MsgReply and the client times out even though the work reached Cache.':
+    'Charge arms a timer immediately before MsgSend. Cover both waits with _NTO_TIMEOUT_SEND and _NTO_TIMEOUT_REPLY.'
+  $('walk').textContent=server?'View server code':'View client code'
+}
+$('clientCode').onclick=()=>setCode(false)
+$('serverCode').onclick=()=>setCode(true)
+$('walk').onclick=()=>sheet(side?'serverC':'clientC')
+$('downloadKit').onclick=()=>$('source').click()
+function buttons(){
+  $('next').className=step===0?'':'primary'
+  $('back').hidden=step===0
+  $('replay').hidden=step!==1||!played
+  $('next').disabled=playing
+  $('next').textContent=[
+    'Start the interactive lab',
+    playing?'Playing…':played?'Compare failures':'Play one exchange',
+    'Test your diagnosis',correct?'Check battery drain':'Continue to power',
+    powerActions[powerStage],'Return to Run'
+  ][step]
+}
+function show(run=true){
+  const r=inspect(data)[mode],rx=r.received!==null,ack=mode===0
+  $('origin').textContent=(samples.includes(data)?'QNX recording':'Imported trace')+' · '+r.budget+' ms'
+  all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mode===mode)))
+  $('original').setAttribute('aria-pressed',String(data===samples[0]))
+  $('short').setAttribute('aria-pressed',String(data===samples[1]))
+  $('elapsed').textContent=format(r.elapsed)
+  $('phases').textContent=fmt(r)
+  $('phases').className=rx?'good':'warn'
+  $('explain').textContent=rx?
+    'Cache logged 42 but sent no confirmation. Check whether the work finished before repeating it.':
+    'Cache never accepted 42. In this test it skipped the receive call. Check whether the service is listening.'
+  if(step===3)$('question').textContent='Cache logged 42 at '+fmt(r)+'. Charge timed out at '+format(r.elapsed)+'. What can you prove?'
+  if(!run){
+    for(const id of ['sendLine','replyLine','pulse','blocked'])$(id).style.display='none'
+    return
+  }
+  trace(rx,ack)
+}
+function send(){
+  if(playing)return
+  playing=true
+  played=false
+  $('tx').textContent='Sending 42'
+  $('rx').textContent='Listening'
+  $('baseline').textContent='Watch the blue request travel to Cache.'
+  buttons()
+  show()
+}
+function baselineProgress(t){
+  if(!playing||step!==1)return
+  const r=inspect(data)[0]
+  if(t>=.46&&$('rx').className!=='good'){
+    $('rx').textContent='Received 42'
+    $('rx').className='good'
+    $('baseline').textContent='Cache received the message. Watch for the green confirmation.'
+  }
+  if(t===1){
+    playing=false
+    played=true
+    $('tx').textContent='Got 42 back'
+    $('tx').className='good'
+    $('baseline').textContent='Cache logged 42 at '+fmt(r)+'. Charge got 42 back at '+format(r.elapsed)+'. Now remove one event at a time.'
+    buttons()
+  }
+}
+function selectCase(i){mode=i;show()}
+all('[data-mode]').forEach(b=>b.onclick=()=>selectCase(+b.dataset.mode))
+function choose(records){
+  inspect(records)
+  data=records
+  $('notice').hidden=true
+  show()
+}
+$('original').onclick=()=>choose(samples[0])
+$('short').onclick=()=>choose(samples[1])
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+  const f=e.target.files[0]
+  if(!f)return
+  try{
+    if(f.size>64000)throw Error()
+    const records=JSON.parse(await f.text())
+    inspect(records)
+    data=records
+    $('notice').hidden=true
+    go(2)
+  }catch{
+    $('notice').textContent='Choose a complete three-case JSON file from this lab. Your previous trace was kept.'
+    $('notice').hidden=false
+  }
+  e.target.value=''
+}
+all('[data-answer]').forEach(b=>b.onclick=()=>{
+  all('[data-answer]').forEach(other=>other.setAttribute('aria-pressed',String(b===other)))
+  correct=+b.dataset.answer===1
+  $('answer').className=correct?'feedback good':'feedback warn'
+  $('answer').textContent=[
+    'Look at the server timestamp. Cache logged receipt of 42. Try again.',
+    'Correct. Receipt proves delivery only. Check the service state before retrying work that could run twice.',
+    'Cache logged the request before answering. It cannot prove completion. Try again.'
+  ][+b.dataset.answer]
+  buttons()
+})
+function go(index,focus=true){
+  cancelAnimationFrame(animation)
+  if(tour){
+    data=tour.previous
+    tour=null
+    $('judgeView').hidden=true
+    $('exercise').hidden=false
+    carLabels('','')
+  }
+  playing=false
+  step=index
+  pages.forEach((el,j)=>el.hidden=j!==step)
+  all('[data-step]').forEach((b,j)=>b.setAttribute('aria-current',j===step?'step':'false'))
+  all('.steps i').forEach((b,j)=>b.classList.toggle('filled',j<=step))
+  $('progress').textContent='Step '+(step+1)+' of '+pages.length
+  powerStage=0
+  carLabels('','')
+  setMeter(-1)
+  if(step!==0)$('localRun').open=false
+  $('duration').textContent=['No setup needed','Recording','Two failures','Quick check','Simulated meter','Native C'][step]
+  if(step<=1){
+    mode=0
+    played=false
+    $('tx').textContent='Sends 42'
+    $('rx').textContent='Echoes 42'
+    $('rx').className=$('tx').className=''
+    $('baseline').textContent=(samples.includes(data)?'Replay QNX recordings from QEMU. ':'Replay your imported QNX trace. ')+'Blue goes to Cache. Green returns to Charge. A confirmation proves delivery only.'
+    $('notice').hidden=true
+  }else if(step===2)mode=1
+  else if(step===3){
+    mode=2
+    correct=false
+    $('answer').textContent=''
+    all('[data-answer]').forEach(b=>b.setAttribute('aria-pressed','false'))
+  }else if(step===5){mode=2;setCode(false)}
+  if(step===4)powerStep(0)
+  else show(step>1)
+  buttons()
+  if(focus){
+    pages[step].querySelector('h2').focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
+}
+all('[data-step]').forEach(b=>b.onclick=()=>go(+b.dataset.step))
+$('next').onclick=()=>{
+  if(step===1&&!played)return send()
+  if(step===4&&powerStage<3)return powerStep(powerStage+1)
+  go((step+1)%pages.length)
+}
+$('back').onclick=()=>step===4&&powerStage>0?powerStep(powerStage-1):go(Math.max(0,step-1))
+$('replay').onclick=()=>{
+  $('rx').className=$('tx').className=''
+  send()
+}
+for(const [i,r] of inspect(samples[0]).entries()){
+  const row=$('observed').insertRow()
+  for(const value of [cases[i],r.received===null?'Absent':format(r.received),i?'ETIMEDOUT':'ACK',format(r.elapsed)])
+    row.insertCell().textContent=value
+}
+for(const pre of document.querySelectorAll('pre[data-copy]')){
+  const box=document.createElement('div'),b=document.createElement('button')
+  box.className='copybox'
+  b.textContent='Copy'
+  pre.replaceWith(box)
+  box.append(pre,b)
+  b.onclick=async()=>{
+    try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}
+    catch{const range=document.createRange();range.selectNodeContents(pre);getSelection().removeAllRanges();getSelection().addRange(range);b.textContent='Selected'}
+    setTimeout(()=>b.textContent='Copy',1900)
+  }
+}
+// IPC playback and the dashboard's simulated meter have independent sources.
+// An interrupted shutdown cannot establish a final wattage.
+const power=@@POWER@@
+const {stuck,healthy}=power
+const drain=stuck.readings.at(-1),clean=healthy.readings.at(-1)
+const culprit=stuck.diagnosis[0]
+const offTick=stuck.commands.find(([name])=>name===culprit)[1]
+const before=stuck.readings[offTick-1],after=stuck.readings[offTick],target=healthy.readings[offTick]
+const powerActions=['Restore communication & test','Find the drain','Clear fault & retest','Inspect the code']
+let powerStage=0
+for(const [service,tick] of stuck.commands){
+  const row=$('meterRows').insertRow()
+  if(service===culprit)row.className='warn'
+  for(const value of [service,stuck.readings[tick]+' W',healthy.readings[tick]+' W'])row.insertCell().textContent=value
+}
+$('meterConclusion').textContent=culprit+' was the only missed drop. The faulty meter stayed at '+before+' W. The retest fell to '+target+' W at the same command.'
+const powerStory=[
+  ['Did the car switch off?',
+   'Cache received 42 but never confirmed it. A service that stalls before switching off could keep drawing power. A timeout alone cannot tell us.',
+   'ParkProof stops the test. Restore communication, then run a separate simulated shutdown to measure the draw.'],
+  ['All six confirmed. Still '+drain+' W.',
+   'The green line shows communication working again. In the separate power test all six services confirm shutdown, yet one simulated load stays on.',
+   'At a constant '+drain+' W, that load would use '+(12*drain)+' Wh overnight. Which shutdown command failed to reduce the reading?'],
+  [culprit+' stayed powered',
+   'Each load should drop the shared meter by 1 W. At the '+culprit+' command, the reading stayed at '+after+' W instead of falling from '+before+' to '+target+' W.',
+   'Select the amber component on the car to clear the simulated stuck load and repeat the test.'],
+  ['Retest passed · '+clean+' W',
+   'With the simulated fault cleared, the meter dropped from '+before+' to '+target+' W when '+culprit+' switched off. All six confirmations returned and the six loads now draw '+clean+' W.',
+   'The confirmation restored confidence in communication. The separate meter check verified the power fix.']
+]
+function setMeter(stage){
+  const fixed=stage===3,known=stage>0
+  const watts=fixed?clean:drain
+  $('meter').style.display=stage<0?'none':''
+  $('meter').style.color=fixed?'var(--brand)':'var(--amber)'
+  $('meterValue').textContent=known?watts+' W':'Unknown'
+  $('cacheHeat').style.display=stage>=2?'':'none'
+  $('cacheHeat').style.color=fixed?'var(--brand)':'var(--amber)'
+  $('cacheAction').hidden=!!tour||stage!==2
+  if(stage>=2)carLabels('Off',fixed?'Off':'Stuck','good',fixed?'good':'warn')
+}
+function powerStep(stage){
+  powerStage=stage
+  mode=stage===0?2:0
+  const [title,description,clue]=powerStory[stage]
+  const value=stage===3?clean:drain
+  $('powerTitle').textContent=title
+  $('powerText').textContent=description
+  $('powerClue').textContent=clue
+  $('powerClue').className=stage===3?'good':'warn'
+  $('powerWatts').textContent=stage?value+' W':'Unknown'
+  $('powerEnergy').textContent=stage?value*12+' Wh':'Unknown'
+  $('meterDetailButton').hidden=stage<1
+  $('resetPower').hidden=stage===0
+  show()
+  carLabels(stage?'Confirmed':'Timeout',stage?'Answered':'Received',stage?'good':'warn','good')
+  setMeter(stage)
+  buttons()
+}
+$('cacheAction').onclick=()=>{
+  if(tour||step!==4||powerStage!==2)return
+  powerStep(3)
+  $('powerTitle').focus({preventScroll:true})
+}
+$('resetPower').onclick=()=>powerStep(0)
+// Six ten-second scenes. Replay the two-process C lab, then compare two
+// six-load shutdown simulations with identical timing and one changed fault.
+const scenes=[
+  {sample:0,index:0,title:'Follow the shutdown signal',
+   caption:'The EV is parked. In this QNX recording, Charge sends test number 42. Cache logs it and sends it back in green.',
+   finding:'Communication works. Can we tell if the car stopped drawing power?'},
+  {sample:0,index:1,title:'The request never arrives',
+   caption:'Cache skips the receive call. The blue line stops short. Charge waits one second for Cache to accept the request.',
+   finding:'Charge times out. Cache has no record of the request.'},
+  {sample:0,index:2,title:'No shutdown confirmation',
+   caption:'Now Cache logs 42 but stays silent. A stalled service could leave a load on. The timeout alone cannot prove battery drain.',
+   finding:'Delivery is confirmed. Final power is unknown until we can retest.'},
+  {sample:0,index:0,title:'Communication recovered',
+   caption:'The green confirmation returns. Now test six simulated loads. All six say they switched off, but the shared meter still reads '+drain+' W.',
+   finding:'At '+drain+' W, this drain would cost '+12*drain+' Wh over 12 hours.'},
+  {sample:0,index:0,title:culprit+' stayed powered',
+   caption:'ParkProof expects a 1 W drop per load. At the '+culprit+' command the reading stayed at '+after+' W instead of falling to '+target+' W. The amber hardware marks the fault.',
+   finding:'Only '+culprit+' fits the meter readings. Shutdown remains blocked.'},
+  {sample:0,index:0,title:'Clear the fault and retest',
+   caption:'Remove the simulated stuck load and repeat the same shutdown. This time '+culprit+' reduces the meter from '+before+' to '+target+' W. The final draw reaches '+clean+' W.',
+   finding:'Power check passed. All six services confirmed and the six simulated loads draw '+clean+' W.'}
+]
+function carLabels(tx,rx,txClass='',rxClass=''){
+  for(const [id,name,value,tone] of [['chargeLabel','Charge',tx,txClass],['cacheLabel','Cache',rx,rxClass]]){
+    const label=$(id)
+    label.setAttribute('class',value?'tourLabel '+tone:'')
+    label.textContent=value?name+' · '+value:name
+  }
+  $('cacheLabel').setAttribute('x',rx?'973':'639')
+  $('cacheLabel').setAttribute('text-anchor',rx?'end':'start')
+}
+function renderTour(seconds){
+  const pos=tour.position=Math.max(0,Math.min(60,seconds))
+  const index=Math.min(scenes.length-1,Math.floor(pos/10))
+  const scene=scenes[index],finished=pos===60
+  if(tour.index!==index){
+    tour.index=index
+    data=samples[scene.sample]
+    mode=scene.index
+    tour.result=inspect(data)[mode]
+    tour.paint=wireFrame(tour.result.received!==null,mode===0)
+    tour.phase=-1
+    $('origin').textContent='QNX recording · '+tour.result.budget+' ms'
+    $('tourTitle').textContent=scene.title
+    $('tourCaption').textContent=scene.caption
+  }
+  const result=tour.result,ack=mode===0,received=result.received!==null
+  const t=index>=4?1:Math.min(1,(pos-index*10)/5)
+  const phase=t===1?2:t>=.45?1:0
+  if(tour.phase!==phase||!tour.reduced&&t<1){
+    tour.paint(tour.reduced?[0,.45,1][phase]:t)
+    if(tour.reduced)$('pulse').style.display='none'
+  }
+  if(tour.phase!==phase){
+    tour.phase=phase
+    const got=received&&phase>=1,done=phase===2
+    const tx=done?(ack?'ACK 42':'Timeout'):phase?'Waiting':'Sent 42'
+    const rx=got?'Got 42':done?'No receipt':'Waiting'
+    const clientColor=done?(ack?'good':'warn'):'sending'
+    const serverColor=got?'good':done?'warn':''
+    carLabels(tx,rx,clientColor,serverColor)
+    setMeter(index<2?-1:index===3&&!done?0:index-2)
+    $('tourTxName').textContent=index>=4?'Cache command':'Charge'
+    $('tourRxName').textContent=index>=4?'Final draw':'Cache'
+    $('tourTx').textContent=tx
+    $('tourTx').className=clientColor
+    $('tourRx').textContent=rx
+    $('tourRx').className=serverColor
+    $('tourElapsed').textContent=done?format(result.elapsed):result.budget+' ms limit'
+    $('tourReceipt').textContent=got?fmt(result):done?'Absent':'No receipt yet'
+    $('tourFinding').className=done?(ack&&index!==3?'good':'warn'):'muted'
+    $('tourFinding').textContent=done?scene.finding:got?
+      'Cache logged 42. Will Charge get confirmation?':'Charge is waiting for a response from Cache.'
+  }
+  if(index>=4&&tour.meterScene!==index){
+    const fixed=index===5
+    const watts=fixed?clean:drain
+    $('tourTx').textContent=before+' → '+(fixed?target:after)+' W'
+    $('tourElapsed').textContent=fixed?'Expected drop':'No drop'
+    $('tourRx').textContent=watts+' W'
+    $('tourReceipt').textContent=watts*12+' Wh in 12 h'
+    $('tourTx').className=$('tourRx').className=$('tourFinding').className=fixed?'good':'warn'
+  }
+  tour.meterScene=index
+  const second=Math.floor(pos)
+  if(second!==tour.second){
+    tour.second=second
+    $('tourClock').textContent=(finished?'1:00':'0:'+String(second).padStart(2,'0'))+' / 1:00'
+    $('tourStage').textContent=finished?'Tour complete':(index>=3?'Power test':'QNX recording')+' · '+(index+1)+' of 6'
+    $('tourExit').textContent=finished?'Try the fix':'Exit tour'
+    $('tourRestart').hidden=finished
+    $('tourToggle').textContent=finished?'Replay':tour.running?'Pause':'Resume'
+  }
+  $('tourSeek').value=pos.toFixed(1)
+}
+function pauseTour(){
+  if(!tour||!tour.running)return
+  cancelAnimationFrame(animation)
+  tour.running=false
+  $('tourToggle').textContent=tour.position===60?'Replay':'Resume'
+}
+function tickTour(now){
+  if(!tour?.running)return
+  renderTour((now-tour.start)/1000)
+  if(tour.position===60)pauseTour()
+  else animation=requestAnimationFrame(tickTour)
+}
+function playTour(from){
+  cancelAnimationFrame(animation)
+  tour.running=true
+  tour.second=-1
+  tour.start=performance.now()-from*1000
+  tickTour(tour.start+from*1000)
+}
+function startTour(){
+  playing=false
+  tour={previous:data,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+  $('exercise').hidden=true
+  $('judgeView').hidden=false
+  all('[data-step]').forEach(b=>b.setAttribute('aria-current','false'))
+  playTour(0)
+  $('tourToggle').focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+$('startTour').onclick=startTour
+$('tourToggle').onclick=()=>tour.running?pauseTour():playTour(tour.position===60?0:tour.position)
+$('tourRestart').onclick=()=>playTour(0)
+$('tourExit').onclick=()=>go(tour.position===60?4:0)
+$('tourSeek').oninput=e=>{
+  pauseTour()
+  renderTour(Number(e.target.value))
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTour()})
+const initial={run:0,observe:1,compare:2,challenge:3,power:4,send:5,receive:5,build:0,test:0,debug:0}
+go(Object.hasOwn(initial,location.hash.slice(1))?initial[location.hash.slice(1)]:0,false)
+if(['#build','#test','#debug'].includes(location.hash))$('localRun').open=true
+if(location.hash==='#receive')setCode(true)
+if(location.hash==='#debug')sheet('debug')
+function followJudgeLink(){
+  if(location.hash==='#judge'){
+    if(tour)playTour(0)
+    else startTour()
+  }else if(tour)go(0)
+}
+window.addEventListener('hashchange',followJudgeLink)
+followJudgeLink()
+</script>
+</body>
+</html>

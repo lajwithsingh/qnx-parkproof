@@ -1,0 +1,9 @@
+QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+PASS  FAT and ISO round trips
+PASS  QCOW2 conversion, integrity and read
+PASS  TCG x86 boot with a restricted user-mode NIC
+KVM unavailable. Use software emulation.
+QNX tool absent from PATH — qcc
+QNX tool absent from PATH — mkifs
+QNX tool absent from PATH — mkqnximage
+Host check complete. QNX boot and compilation require separate checks.

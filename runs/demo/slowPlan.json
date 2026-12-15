@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "source": "Browser simulation",
+  "model": "parkproof-ev-v1",
+  "mode": "slowPlan",
+  "deadline": 13,
+  "hidden": 9,
+  "route": "slow",
+  "messages": [
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Charger",
+      "to": "Charge",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Charge",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 3
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "AppSync",
+      "to": "Cache",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 3
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "receipt",
+      "from": "AppSync",
+      "to": "Charge",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": true,
+      "depth": 1
+    },
+    {
+      "tick": 3,
+      "request": "R2",
+      "kind": "refresh",
+      "from": "Driver",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1
+    },
+    {
+      "tick": 3,
+      "request": "R2",
+      "kind": "refresh",
+      "from": "AppSync",
+      "to": "Cache",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1
+    },
+    {
+      "tick": 5,
+      "request": "R2",
+      "kind": "result",
+      "from": "Cache",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1
+    },
+    {
+      "tick": 7,
+      "request": "R2",
+      "kind": "result",
+      "from": "AppSync",
+      "to": "History",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1
+    },
+    {
+      "tick": 9,
+      "request": "R2",
+      "kind": "result",
+      "from": "History",
+      "to": "Display",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1
+    },
+    {
+      "tick": 10,
+      "request": "R2",
+      "kind": "result",
+      "from": "Display",
+      "to": "Telemetry",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 0
+    }
+  ],
+  "pending": [],
+  "ready": [
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+  ],
+  "missing": [],
+  "status": "complete",
+  "commands": [
+    {
+      "service": "Charge",
+      "planned": 2,
+      "applied": 2,
+      "ack": true
+    },
+    {
+      "service": "Cache",
+      "planned": 4,
+      "applied": 4,
+      "ack": true
+    },
+    {
+      "service": "AppSync",
+      "planned": 6,
+      "applied": 6,
+      "ack": true
+    },
+    {
+      "service": "History",
+      "planned": 8,
+      "applied": 8,
+      "ack": true
+    },
+    {
+      "service": "Display",
+      "planned": 10,
+      "applied": 10,
+      "ack": true
+    },
+    {
+      "service": "Telemetry",
+      "planned": 12,
+      "applied": 12,
+      "ack": true
+    }
+  ],
+  "samples": [
+    {
+      "tick": 0,
+      "index": 1,
+      "watts": 6
+    },
+    {
+      "tick": 1,
+      "index": 1,
+      "watts": 6
+    },
+    {
+      "tick": 2,
+      "index": 1,
+      "watts": 5
+    },
+    {
+      "tick": 3,
+      "index": 1,
+      "watts": 5
+    },
+    {
+      "tick": 4,
+      "index": 1,
+      "watts": 5
+    },
+    {
+      "tick": 5,
+      "index": 1,
+      "watts": 5
+    },
+    {
+      "tick": 6,
+      "index": 1,
+      "watts": 4
+    },
+    {
+      "tick": 7,
+      "index": 1,
+      "watts": 4
+    },
+    {
+      "tick": 8,
+      "index": 1,
+      "watts": 3
+    },
+    {
+      "tick": 9,
+      "index": 1,
+      "watts": null
+    },
+    {
+      "tick": 10,
+      "index": 1,
+      "watts": 3
+    },
+    {
+      "tick": 11,
+      "index": 1,
+      "watts": 3
+    },
+    {
+      "tick": 12,
+      "index": 1,
+      "watts": 2
+    },
+    {
+      "tick": 13,
+      "index": 1,
+      "watts": 2
+    }
+  ],
+  "coverage": {
+    "unique": 286,
+    "total": 286,
+    "gaps": [],
+    "witness": null
+  },
+  "survivors": [
+    [
+      "Cache",
+      "Display"
+    ]
+  ]
+}

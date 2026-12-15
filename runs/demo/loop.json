@@ -1,0 +1,459 @@
+{
+  "schema": 1,
+  "source": "Browser simulation",
+  "model": "parkproof-ev-v1",
+  "mode": "loop",
+  "deadline": 12,
+  "hidden": 9,
+  "route": "slow",
+  "messages": [
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Charger",
+      "to": "Charge",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Charge",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 3
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "AppSync",
+      "to": "Cache",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 3
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "receipt",
+      "from": "AppSync",
+      "to": "Charge",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": false,
+      "depth": 2
+    }
+  ],
+  "pending": [
+    {
+      "tick": 3,
+      "request": "R2",
+      "kind": "refresh",
+      "from": "Driver",
+      "to": "AppSync"
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History"
+    }
+  ],
+  "ready": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    1
+  ],
+  "missing": [
+    "AppSync",
+    "Cache",
+    "AppSync",
+    "History",
+    "Display",
+    "Telemetry"
+  ],
+  "status": "limit",
+  "commands": [],
+  "samples": [
+    {
+      "tick": 0,
+      "index": 1,
+      "watts": 6
+    },
+    {
+      "tick": 1,
+      "index": 1,
+      "watts": 6
+    }
+  ],
+  "coverage": null,
+  "survivors": [
+    [],
+    [
+      "Charge"
+    ],
+    [
+      "Cache"
+    ],
+    [
+      "AppSync"
+    ],
+    [
+      "History"
+    ],
+    [
+      "Display"
+    ],
+    [
+      "Telemetry"
+    ],
+    [
+      "Charge",
+      "Cache"
+    ],
+    [
+      "Charge",
+      "AppSync"
+    ],
+    [
+      "Charge",
+      "History"
+    ],
+    [
+      "Charge",
+      "Display"
+    ],
+    [
+      "Charge",
+      "Telemetry"
+    ],
+    [
+      "Cache",
+      "AppSync"
+    ],
+    [
+      "Cache",
+      "History"
+    ],
+    [
+      "Cache",
+      "Display"
+    ],
+    [
+      "Cache",
+      "Telemetry"
+    ],
+    [
+      "AppSync",
+      "History"
+    ],
+    [
+      "AppSync",
+      "Display"
+    ],
+    [
+      "AppSync",
+      "Telemetry"
+    ],
+    [
+      "History",
+      "Display"
+    ],
+    [
+      "History",
+      "Telemetry"
+    ],
+    [
+      "Display",
+      "Telemetry"
+    ]
+  ]
+}

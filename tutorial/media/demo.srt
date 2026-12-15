@@ -1,0 +1,151 @@
+1
+00:00:00,200 --> 00:00:03,435
+The car is parked. Six services say they have switched off.
+
+2
+00:00:03,435 --> 00:00:06,779
+The work queue is empty. But the meter still reads two watts.
+
+3
+00:00:06,779 --> 00:00:08,095
+Which systems stayed on?
+
+4
+00:00:08,800 --> 00:00:13,537
+ParkProof runs six independent processes on QNX inside a virtual machine.
+
+5
+00:00:13,537 --> 00:00:18,403
+The timestamps come from QNX. The car, sensor inputs and power readings are
+
+6
+00:00:18,403 --> 00:00:19,052
+simulated.
+
+7
+00:00:19,733 --> 00:00:22,094
+Start with Sensors. Open the driver door.
+
+8
+00:00:22,094 --> 00:00:24,282
+A message goes to the display service.
+
+9
+00:00:24,282 --> 00:00:27,563
+Its response wakes a simulated ten point eight watt load.
+
+10
+00:00:27,563 --> 00:00:29,579
+Close the door and it switches off.
+
+11
+00:00:30,267 --> 00:00:32,818
+Select Inject fault and choose the display.
+
+12
+00:00:32,818 --> 00:00:35,962
+In this recorded test, process eight stops answering.
+
+13
+00:00:35,962 --> 00:00:39,165
+After one second, ParkProof detects a missed deadline.
+
+14
+00:00:39,165 --> 00:00:40,530
+Final power is unknown.
+
+15
+00:00:41,267 --> 00:00:45,122
+ParkProof replaces the failed worker and retries on the same inputs.
+
+16
+00:00:45,122 --> 00:00:48,128
+The process ID changes, and all six services respond.
+
+17
+00:00:48,128 --> 00:00:50,169
+That proves communication recovered.
+
+18
+00:00:50,169 --> 00:00:52,494
+It cannot prove a physical switch opened.
+
+19
+00:00:53,200 --> 00:00:57,856
+Now choose Shutdown. In a separate experiment, six loads start at one watt each.
+
+20
+00:00:57,856 --> 00:01:02,279
+As each service confirms shutdown, the shared meter should fall by one watt.
+
+21
+00:01:03,000 --> 00:01:08,001
+At the end, two watts remain. If that lasts twelve hours, it costs twenty four watt
+
+22
+00:01:08,001 --> 00:01:12,520
+hours. ParkProof blocks the release even though the message queue is empty.
+
+23
+00:01:13,267 --> 00:01:17,768
+Choose Find the drain. ParkProof checks twenty two possible fault sets against one
+
+24
+00:01:17,768 --> 00:01:21,282
+shared meter. A missing reading at tick nine leaves two answers.
+
+25
+00:01:21,282 --> 00:01:24,795
+Cache is certain. The second load could be Display or Telemetry.
+
+26
+00:01:25,533 --> 00:01:29,626
+Retest with a longer gap. The planner moves the Telemetry command later.
+
+27
+00:01:29,626 --> 00:01:33,150
+At tick ten, the meter now reveals whether Display turned off.
+
+28
+00:01:33,150 --> 00:01:35,367
+The faults themselves have not changed.
+
+29
+00:01:36,067 --> 00:01:38,648
+Only Cache and Display match the new evidence.
+
+30
+00:01:38,648 --> 00:01:42,295
+ParkProof identifies the two loads and keeps the release blocked.
+
+31
+00:01:42,295 --> 00:01:44,596
+Changing the test improved the diagnosis.
+
+32
+00:01:44,596 --> 00:01:46,167
+It did not repair the loads.
+
+33
+00:01:46,867 --> 00:01:50,063
+Clear the simulated faults and repeat the optimized shutdown.
+
+34
+00:01:50,063 --> 00:01:52,055
+The same meter now reaches zero watts.
+
+35
+00:01:52,055 --> 00:01:56,352
+The planner distinguishes all two hundred sixty four single missing reading cases.
+
+36
+00:01:57,067 --> 00:02:00,179
+Try Judge challenge to diagnose a hidden pair yourself.
+
+37
+00:02:00,179 --> 00:02:04,762
+Open Runs to save the evidence. ParkProof checks both what the software said, and
+
+38
+00:02:04,762 --> 00:02:06,006
+what the meter showed.

@@ -1,0 +1,73 @@
+{
+  "os": "QNX",
+  "release": "8.0.0",
+  "seq": 1,
+  "runner": 3,
+  "input": [
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    52,
+    36
+  ],
+  "replies": [
+    {
+      "service": 0,
+      "pid": 4,
+      "reasons": 64,
+      "mw": 1800,
+      "sent": "209534831",
+      "received": "209807570",
+      "end": "209963271"
+    },
+    {
+      "service": 1,
+      "pid": 5,
+      "reasons": 0,
+      "mw": 0,
+      "sent": "210237482",
+      "received": "210286830",
+      "end": "210344828"
+    },
+    {
+      "service": 2,
+      "pid": 6,
+      "reasons": 0,
+      "mw": 0,
+      "sent": "210482674",
+      "received": "210525372",
+      "end": "210571678"
+    },
+    {
+      "service": 3,
+      "pid": 7,
+      "reasons": 0,
+      "mw": 0,
+      "sent": "210640273",
+      "received": "210674918",
+      "end": "210712477"
+    },
+    {
+      "service": 4,
+      "pid": 8,
+      "reasons": 6,
+      "mw": 10800,
+      "sent": "210798041",
+      "received": "210834049",
+      "end": "210902852"
+    },
+    {
+      "service": 5,
+      "pid": 9,
+      "reasons": 0,
+      "mw": 0,
+      "sent": "210972123",
+      "received": "211007286",
+      "end": "211045331"
+    }
+  ],
+  "totalMw": 12600
+}

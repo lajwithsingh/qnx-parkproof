@@ -1,0 +1,95 @@
+1
+00:00:00,200 --> 00:00:03,648
+Open the included dashboard to try ParkProof right away.
+
+2
+00:00:03,648 --> 00:00:08,327
+For a fresh test, run the same application against QNX in a virtual machine.
+
+3
+00:00:09,067 --> 00:00:11,620
+Choose Download ParkProof on the home page.
+
+4
+00:00:11,620 --> 00:00:14,470
+Extract the zip, then open the ParkProof folder.
+
+5
+00:00:14,470 --> 00:00:17,379
+Keep the scripts, guest and web folders together.
+
+6
+00:00:18,067 --> 00:00:23,995
+Double click ParkProof.html. This portable dashboard includes recorded QNX tests.
+
+7
+00:00:23,995 --> 00:00:26,484
+It works offline, with no sign in.
+
+8
+00:00:27,200 --> 00:00:29,626
+Under Sensors, select the driver door switch.
+
+9
+00:00:29,626 --> 00:00:31,460
+Open the door to wake the display.
+
+10
+00:00:31,460 --> 00:00:34,479
+Close it and check that the simulated power falls again.
+
+11
+00:00:35,200 --> 00:00:41,152
+For live tests, use Linux with Bash, Make, Node version twenty four, and the x86
+
+12
+00:00:41,152 --> 00:00:47,178
+system emulator. Install a licensed QNX development platform, version eight, with
+
+13
+00:00:47,178 --> 00:00:48,517
+the x86-64 target.
+
+14
+00:00:49,200 --> 00:00:52,587
+In Bash, load the environment script from your installation.
+
+15
+00:00:52,587 --> 00:00:57,103
+Check that the compiler, image builder, Make, Node, and the emulator all print a
+
+16
+00:00:57,103 --> 00:00:57,385
+path.
+
+17
+00:00:58,067 --> 00:01:02,406
+Run bash scripts/live.sh. ParkProof builds the guest images locally.
+
+18
+00:01:02,406 --> 00:01:04,704
+The terminal prints a local address.
+
+19
+00:01:04,704 --> 00:01:08,214
+Open that exact address and leave the terminal running.
+
+20
+00:01:08,933 --> 00:01:13,913
+Select Shutdown, then Go Live. The virtual machine starts and the dashboard streams
+
+21
+00:01:13,913 --> 00:01:17,873
+messages from six QNX processes. The meter readings are simulated.
+
+22
+00:01:18,600 --> 00:01:23,227
+Select Find the drain. Retest with a longer gap to separate the suspect loads.
+
+23
+00:01:23,227 --> 00:01:27,914
+Open Runs to save your evidence. To stop the server, return to the terminal and
+
+24
+00:01:27,914 --> 00:01:28,863
+press Control C.

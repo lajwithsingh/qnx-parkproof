@@ -1,0 +1,403 @@
+{
+  "schema": 2,
+  "source": "Recorded QNX 8.0 / QEMU",
+  "mode": "planned",
+  "deadline": 12,
+  "status": "complete",
+  "route": "fast",
+  "messages": [
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Charger",
+      "to": "Charge",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2,
+      "pid": 4,
+      "sent": "200107068",
+      "received": "200400221",
+      "end": "200621342",
+      "seq": 1,
+      "due": 1
+    },
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Charge",
+      "to": "Cache",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 3,
+      "pid": 5,
+      "sent": "201402864",
+      "received": "201495107",
+      "end": "203083795",
+      "seq": 2,
+      "due": 1
+    },
+    {
+      "tick": 1,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2,
+      "pid": 6,
+      "sent": "203326166",
+      "received": "203435543",
+      "end": "203494717",
+      "seq": 3,
+      "due": 1
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "Cache",
+      "to": "History",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 2,
+      "pid": 7,
+      "sent": "297382392",
+      "received": "297487613",
+      "end": "297571274",
+      "seq": 5,
+      "due": 2
+    },
+    {
+      "tick": 2,
+      "request": "R1",
+      "kind": "charge_done",
+      "from": "History",
+      "to": "Cache",
+      "repeated": true,
+      "suppressed": true,
+      "depth": 1,
+      "pid": 5,
+      "sent": "297722361",
+      "received": "297760295",
+      "end": "297791795",
+      "seq": 6,
+      "due": 2
+    },
+    {
+      "tick": 3,
+      "request": "R2",
+      "kind": "refresh",
+      "from": "Driver",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1,
+      "pid": 6,
+      "sent": "397070796",
+      "received": "398455428",
+      "end": "398605536",
+      "seq": 7,
+      "due": 3
+    },
+    {
+      "tick": 3,
+      "request": "R2",
+      "kind": "refresh",
+      "from": "AppSync",
+      "to": "Cache",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1,
+      "pid": 5,
+      "sent": "398750819",
+      "received": "398811821",
+      "end": "398844121",
+      "seq": 8,
+      "due": 3
+    },
+    {
+      "tick": 5,
+      "request": "R2",
+      "kind": "result",
+      "from": "Cache",
+      "to": "AppSync",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1,
+      "pid": 6,
+      "sent": "596727260",
+      "received": "596859585",
+      "end": "596934684",
+      "seq": 10,
+      "due": 5
+    },
+    {
+      "tick": 7,
+      "request": "R2",
+      "kind": "result",
+      "from": "AppSync",
+      "to": "History",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1,
+      "pid": 7,
+      "sent": "796938220",
+      "received": "797059036",
+      "end": "797129989",
+      "seq": 12,
+      "due": 7
+    },
+    {
+      "tick": 9,
+      "request": "R2",
+      "kind": "result",
+      "from": "History",
+      "to": "Display",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 1,
+      "pid": 8,
+      "sent": "996905760",
+      "received": "997012020",
+      "end": "997074511",
+      "seq": 14,
+      "due": 9
+    },
+    {
+      "tick": 10,
+      "request": "R2",
+      "kind": "result",
+      "from": "Display",
+      "to": "Telemetry",
+      "repeated": false,
+      "suppressed": false,
+      "depth": 0,
+      "pid": 9,
+      "sent": "1096430988",
+      "received": "1096610689",
+      "end": "1096693650",
+      "seq": 16,
+      "due": 10
+    }
+  ],
+  "commands": [
+    {
+      "service": "Charge",
+      "planned": 1,
+      "applied": 1,
+      "ack": true,
+      "pid": 4,
+      "sent": "203811548",
+      "received": "203857125",
+      "end": "203924781",
+      "seq": 4,
+      "appliedNs": "203870762"
+    },
+    {
+      "service": "Cache",
+      "planned": 3,
+      "applied": 3,
+      "ack": true,
+      "pid": 5,
+      "sent": "398948083",
+      "received": "399072275",
+      "end": "399105863",
+      "seq": 9,
+      "appliedNs": "399073324"
+    },
+    {
+      "service": "AppSync",
+      "planned": 5,
+      "applied": 5,
+      "ack": true,
+      "pid": 6,
+      "sent": "597142008",
+      "received": "597178494",
+      "end": "597209814",
+      "seq": 11,
+      "appliedNs": "597179423"
+    },
+    {
+      "service": "History",
+      "planned": 7,
+      "applied": 7,
+      "ack": true,
+      "pid": 7,
+      "sent": "797278439",
+      "received": "797314025",
+      "end": "797345126",
+      "seq": 13,
+      "appliedNs": "797315024"
+    },
+    {
+      "service": "Display",
+      "planned": 9,
+      "applied": 9,
+      "ack": true,
+      "pid": 8,
+      "sent": "997225638",
+      "received": "997261624",
+      "end": "997295102",
+      "seq": 15,
+      "appliedNs": "997264911"
+    },
+    {
+      "service": "Telemetry",
+      "planned": 11,
+      "applied": 11,
+      "ack": true,
+      "pid": 9,
+      "sent": "1196660561",
+      "received": "1196772725",
+      "end": "1196842269",
+      "seq": 17,
+      "appliedNs": "1196774723"
+    }
+  ],
+  "ready": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    10
+  ],
+  "interruption": null,
+  "coverage": {
+    "unique": 264,
+    "total": 264,
+    "gaps": [],
+    "witness": null
+  },
+  "pending": [],
+  "guest": {
+    "schema": 2,
+    "os": "QNX",
+    "release": "8.0.0",
+    "mode": "planned",
+    "build": "68d6955450af56669d04473b07c2e1e35846272cf0311df3b2e2759d6df1556e",
+    "model": "ec8dc3afb6560c5d370726ed927ffbac7724f13f3214dac49c30989aec9121ed",
+    "origin": "195381304",
+    "width": "100000000",
+    "runner": 3,
+    "pids": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "launch": "173535815",
+    "startup": [
+      [
+        "179109928",
+        "180503092"
+      ],
+      [
+        "183705906",
+        "183871939"
+      ],
+      [
+        "186118286",
+        "186285168"
+      ],
+      [
+        "189928836",
+        "190023706"
+      ],
+      [
+        "192025634",
+        "192106418"
+      ],
+      [
+        "194750340",
+        "194918641"
+      ]
+    ]
+  },
+  "end": "1396847304",
+  "reaped": [
+    "1412355540",
+    "1414601868",
+    "1415979736",
+    "1417702458",
+    "1419228656",
+    "1422122981"
+  ],
+  "raw": "{\"schema\":2,\"os\":\"QNX\",\"release\":\"8.0.0\",\"mode\":\"planned\",\"build\":\"68d6955450af56669d04473b07c2e1e35846272cf0311df3b2e2759d6df1556e\",\"model\":\"ec8dc3afb6560c5d370726ed927ffbac7724f13f3214dac49c30989aec9121ed\",\"origin\":\"195381304\",\"width\":\"100000000\",\"runner\":3,\"pids\":[4,5,6,7,8,9],\"launch\":\"173535815\",\"startup\":[[\"179109928\",\"180503092\"],[\"183705906\",\"183871939\"],[\"186118286\",\"186285168\"],[\"189928836\",\"190023706\"],[\"192025634\",\"192106418\"],[\"194750340\",\"194918641\"]]}\n{\"seq\":1,\"event\":\"work\",\"due\":1,\"pid\":4,\"to\":0,\"sent\":\"200107068\",\"end\":\"200621342\",\"depth\":2,\"request\":0,\"kind\":0,\"from\":6,\"received\":\"200400221\",\"repeat\":0,\"skip\":0}\n{\"seq\":2,\"event\":\"work\",\"due\":1,\"pid\":5,\"to\":1,\"sent\":\"201402864\",\"end\":\"203083795\",\"depth\":3,\"request\":0,\"kind\":0,\"from\":0,\"received\":\"201495107\",\"repeat\":0,\"skip\":0}\n{\"seq\":3,\"event\":\"work\",\"due\":1,\"pid\":6,\"to\":2,\"sent\":\"203326166\",\"end\":\"203494717\",\"depth\":2,\"request\":0,\"kind\":0,\"from\":1,\"received\":\"203435543\",\"repeat\":0,\"skip\":0}\n{\"seq\":4,\"event\":\"off\",\"due\":1,\"pid\":4,\"to\":0,\"sent\":\"203811548\",\"end\":\"203924781\",\"depth\":2,\"received\":\"203857125\",\"applied\":\"203870762\"}\n{\"seq\":5,\"event\":\"work\",\"due\":2,\"pid\":7,\"to\":3,\"sent\":\"297382392\",\"end\":\"297571274\",\"depth\":2,\"request\":0,\"kind\":0,\"from\":1,\"received\":\"297487613\",\"repeat\":0,\"skip\":0}\n{\"seq\":6,\"event\":\"work\",\"due\":2,\"pid\":5,\"to\":1,\"sent\":\"297722361\",\"end\":\"297791795\",\"depth\":1,\"request\":0,\"kind\":0,\"from\":3,\"received\":\"297760295\",\"repeat\":1,\"skip\":1}\n{\"seq\":7,\"event\":\"work\",\"due\":3,\"pid\":6,\"to\":2,\"sent\":\"397070796\",\"end\":\"398605536\",\"depth\":1,\"request\":1,\"kind\":2,\"from\":7,\"received\":\"398455428\",\"repeat\":0,\"skip\":0}\n{\"seq\":8,\"event\":\"work\",\"due\":3,\"pid\":5,\"to\":1,\"sent\":\"398750819\",\"end\":\"398844121\",\"depth\":1,\"request\":1,\"kind\":2,\"from\":2,\"received\":\"398811821\",\"repeat\":0,\"skip\":0}\n{\"seq\":9,\"event\":\"off\",\"due\":3,\"pid\":5,\"to\":1,\"sent\":\"398948083\",\"end\":\"399105863\",\"depth\":1,\"received\":\"399072275\",\"applied\":\"399073324\"}\n{\"seq\":10,\"event\":\"work\",\"due\":5,\"pid\":6,\"to\":2,\"sent\":\"596727260\",\"end\":\"596934684\",\"depth\":1,\"request\":1,\"kind\":3,\"from\":1,\"received\":\"596859585\",\"repeat\":0,\"skip\":0}\n{\"seq\":11,\"event\":\"off\",\"due\":5,\"pid\":6,\"to\":2,\"sent\":\"597142008\",\"end\":\"597209814\",\"depth\":1,\"received\":\"597178494\",\"applied\":\"597179423\"}\n{\"seq\":12,\"event\":\"work\",\"due\":7,\"pid\":7,\"to\":3,\"sent\":\"796938220\",\"end\":\"797129989\",\"depth\":1,\"request\":1,\"kind\":3,\"from\":2,\"received\":\"797059036\",\"repeat\":0,\"skip\":0}\n{\"seq\":13,\"event\":\"off\",\"due\":7,\"pid\":7,\"to\":3,\"sent\":\"797278439\",\"end\":\"797345126\",\"depth\":1,\"received\":\"797314025\",\"applied\":\"797315024\"}\n{\"seq\":14,\"event\":\"work\",\"due\":9,\"pid\":8,\"to\":4,\"sent\":\"996905760\",\"end\":\"997074511\",\"depth\":1,\"request\":1,\"kind\":3,\"from\":3,\"received\":\"997012020\",\"repeat\":0,\"skip\":0}\n{\"seq\":15,\"event\":\"off\",\"due\":9,\"pid\":8,\"to\":4,\"sent\":\"997225638\",\"end\":\"997295102\",\"depth\":1,\"received\":\"997261624\",\"applied\":\"997264911\"}\n{\"seq\":16,\"event\":\"work\",\"due\":10,\"pid\":9,\"to\":5,\"sent\":\"1096430988\",\"end\":\"1096693650\",\"depth\":0,\"request\":1,\"kind\":3,\"from\":4,\"received\":\"1096610689\",\"repeat\":0,\"skip\":0}\n{\"seq\":17,\"event\":\"off\",\"due\":11,\"pid\":9,\"to\":5,\"sent\":\"1196660561\",\"end\":\"1196842269\",\"depth\":0,\"received\":\"1196772725\",\"applied\":\"1196774723\"}\n{\"status\":\"complete\",\"count\":17,\"pending\":0,\"end\":\"1396847304\",\"reaped\":[\"1412355540\",\"1414601868\",\"1415979736\",\"1417702458\",\"1419228656\",\"1422122981\"]}\n",
+  "hidden": 9,
+  "samples": [
+    {
+      "tick": 0,
+      "index": 1,
+      "watts": 6
+    },
+    {
+      "tick": 1,
+      "index": 1,
+      "watts": 5
+    },
+    {
+      "tick": 2,
+      "index": 1,
+      "watts": 5
+    },
+    {
+      "tick": 3,
+      "index": 1,
+      "watts": 4
+    },
+    {
+      "tick": 4,
+      "index": 1,
+      "watts": 4
+    },
+    {
+      "tick": 5,
+      "index": 1,
+      "watts": 3
+    },
+    {
+      "tick": 6,
+      "index": 1,
+      "watts": 3
+    },
+    {
+      "tick": 7,
+      "index": 1,
+      "watts": 2
+    },
+    {
+      "tick": 8,
+      "index": 1,
+      "watts": 2
+    },
+    {
+      "tick": 9,
+      "index": 1,
+      "watts": null
+    },
+    {
+      "tick": 10,
+      "index": 1,
+      "watts": 1
+    },
+    {
+      "tick": 11,
+      "index": 1,
+      "watts": 0
+    },
+    {
+      "tick": 12,
+      "index": 1,
+      "watts": 0
+    }
+  ],
+  "survivors": [
+    []
+  ]
+}

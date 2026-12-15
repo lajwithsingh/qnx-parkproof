@@ -1,0 +1,22 @@
+[image=20m]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D8250..115200 -zz
+    PATH=/proc/boot
+    LD_LIBRARY_PATH=/proc/boot
+    LDQNX=/proc/boot/ldqnx-64.so.2 procnto-smp-instr
+}
+[+script] startup-script = {
+    devc-ser8250 -e -b115200 3f8,4
+    reopen /dev/ser1
+    display_msg PP_BEGIN
+    parkproof-runner
+    display_msg PP_END
+}
+[type=link] /usr/lib/ldqnx-64.so.2=/proc/boot/ldqnx-64.so.2
+ldqnx-64.so.2
+libc.so.6
+libgcc_s.so.1
+libsecpol.so.1
+devc-ser8250
+parkproof-probe=./parkproof-probe
+parkproof-runner=./parkproof-runner

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParkProof · QNX shutdown lab</title>
+<link rel="stylesheet" href="/web/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2038%2040%22%3E%3Cg%20class%3D%22monogram%22%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2318e3ad%22%20d%3D%22M2%2010%2019%200l17%2010-7.4%204.4L19%208.8%209.5%2014.4Z%22/%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2300bba0%22%20d%3D%22M2%2012.7%209.5%2017v22L2%2034.6Z%22/%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2345c7f2%22%20d%3D%22M12.1%2018.3%2019%2014.2l5.1%203-5%203v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1%2037Z%22/%3E%0A%20%20%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <div class="drive"><button id="chooseCar" title="Choose a QNX vehicle illustration"></button><button class="source" id="source" data-tab="setup">Browser simulation</button></div>
+  <div class="identity"><h1 id="title" aria-label="ParkProof"><svg class="brand" viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g class="monogram">
+    <path fill="#18e3ad" d="M2 10 19 0l17 10-7.4 4.4L19 8.8 9.5 14.4Z"/>
+    <path fill="#00bba0" d="M2 12.7 9.5 17v22L2 34.6Z"/>
+    <path fill="#45c7f2" d="M12.1 18.3 19 14.2l5.1 3-5 3v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1 37Z"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="3.25">
+    <path d="M49 29V12h9l3 3v4l-3 3h-9M65 29l6.6-17h2.8L81 29M67 24h12"/>
+    <path d="M88 29V12h9l3 3v3.5l-3 3h-9m7 0 6 7.5"/>
+    <path d="M108 10.4V29m0-7 12-11m-8 8 9 10M128 29V12h9l3 3v4l-3 3h-9"/>
+    <path d="M148 29V12h9l3 3v3.5l-3 3h-9m7 0 6 7.5"/>
+    <path d="M171 12h6l3 3v9l-3 3h-6l-3-3v-9ZM191 12h6l3 3v9l-3 3h-6l-3-3v-9ZM208 29V12h12m-12 7.5h10"/>
+  </g>
+</svg></h1><div class="state"><i data-i="bolt"></i><b id="liveDraw"></b><span id="status"></span></div></div>
+  <div class="tools">
+    <button class="launch" id="sensorSource" hidden></button>
+    <button id="goLive" class="launch" hidden>Go live</button>
+    <button id="challenge" class="launch">Judge challenge</button>
+    <button id="theme" class="plain" aria-label="Switch to dark mode"></button><button id="help" class="plain" title="How to use ParkProof" aria-label="Help"><i data-i="help"></i></button>
+  </div>
+</header>
+<main>
+  <section id="sim">
+    <section id="intro" aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p id="explanation"></p>
+    </section>
+    <div class="scene">
+      <div class="map">
+          <div id="cutaway" tabindex="0" aria-label="Hover or select a component. Drag or use arrow keys to rotate. Home resets the view."></div>
+          <div class="perspective"><button id="planView" title="View from above">Top</button><button id="homeView" title="Reset 3D view">3D</button></div>
+          <div id="markers"></div>
+          <svg id="selectedSignal" viewBox="0 0 1000 560" aria-hidden="true">
+            <path vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div id="targets" hidden></div>
+          <div id="faultTargets" hidden></div>
+          <div id="sensorTraffic" hidden>
+            <svg viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+              <path class="track" vector-effect="non-scaling-stroke"/>
+              <path class="pulse" pathLength="1"/>
+              <g class="envelope">
+                <path d="M-12 -9 6 0 -12 9 -8 0Z" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"/>
+              </g>
+            </svg>
+            <div role="status" aria-atomic="true"><b></b><span></span></div>
+          </div>
+          <svg id="transfer" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none">
+            <path class="halo"/><path class="trail"/>
+            <path id="beam" pathLength="1" stroke-dasharray="1 1"/>
+            <g id="endPin"><circle id="wave" r="9"/></g>
+            <g id="packet"><polygon points="-12,-9 6,0 -12,9 -8,0" stroke="var(--bg)" stroke-width="2"/></g>
+          </svg>
+        </div>
+    </div>
+    <div id="sensorCards" class="cards" hidden>
+      <article id="sensorReading">
+        <div class="between"><select id="sensorTitle" aria-label="Select one of eight sensors"></select><button class="link" id="resetSensors">Reset all</button></div>
+        <div class="sensorActions"><div id="sensorControl"></div>
+          <button id="injectFault"><i data-i="fault"></i>Inject fault</button></div>
+        <p id="sensorNote"></p>
+      </article>
+      <article id="sensorOutput">
+        <div class="between"><span id="sensorResult" aria-live="polite"></span><strong id="sensorWatts"></strong></div>
+        <small id="awakeList"></small>
+        <button id="sensorDetails" class="link"></button>
+        <button id="testSensors" hidden>Test stuck outputs<i data-i="arrow"></i></button>
+      </article>
+    </div>
+    <div class="cards" id="faultCards" hidden>
+      <article aria-live="polite">
+        <div id="faultSteps"><span>1 · Freeze</span><span>2 · Detect</span><span>3 · Restart</span><span>4 · Verify</span></div>
+        <select id="faultSelect" aria-label="Choose a service to freeze"></select><b id="faultTitle"></b><p id="faultNote"></p>
+      </article>
+      <article>
+        <div class="between"><b id="faultSource"></b><button class="link" id="faultExport" hidden>Save trace</button></div>
+        <p id="faultEvidence"></p><p id="faultProof"></p>
+        <div class="between"><button class="link" id="faultAgain" hidden>Test another</button><button id="faultExit">Back to sensors</button></div>
+      </article>
+    </div>
+    <div class="cards" id="shutdownCards">
+      <article class="playback">
+        <div id="traffic" aria-label="Message flow">
+          <div id="route" aria-live="polite"></div>
+          <button class="plain" id="previousMessage" title="Inspect previous message" aria-label="Previous message">‹</button>
+          <div class="precision"><span id="counter" title="Message number"></span><span id="compactTick"></span></div>
+          <button class="plain" id="nextMessage" title="Inspect next message" aria-label="Next message">›</button>
+        </div>
+        <div id="streamControls" hidden>
+          <span id="streamLabel">LIVE</span><progress id="streamProgress" max="12" value="0" aria-label="Completed guest ticks"></progress>
+          <button id="openLive" disabled>Recorder</button>
+          <button id="cancelLive">Stop run</button>
+        </div>
+        <div class="controls">
+          <button id="play" class="primary"></button>
+          <button id="step" class="plain" title="Next step" aria-label="Next step"><i data-i="step"></i></button>
+          <button id="reset" class="plain" title="Reset to tick 0" aria-label="Reset"><i data-i="reset"></i></button>
+          <input type="range" id="seek" min="0" max="12" aria-label="Playback tick">
+
+          <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select>
+        </div>
+      
+      </article>
+      <article class="telemetry">
+        <div class="metrics">
+          <div><span><i data-i="layers"></i>Queued</span><strong id="pending"></strong></div>
+          <div><span><i data-i="check"></i>Replies</span><strong id="acks"></strong></div>
+          <div><span><i data-i="bolt"></i>Power</span><strong id="power"></strong></div>
+        </div>
+        <button data-open="diagnosis" id="verdict"><i data-i="scan"></i><b id="summary"></b><i data-i="arrow"></i></button>
+      </article>
+    </div>
+  </section>
+  <aside hidden id="drawer">
+    <div class="side-head"><h2 id="panelName">Controls</h2><button id="dismiss" aria-label="Close panel"><i data-i="close"></i></button></div>
+    <div class="inside">
+      <div id="panels">
+       <article id="setup" class="setup">
+        <h2><i data-i="tune"></i>Shutdown lab</h2>
+        <label>Execution source<select id="engine"><option value="guest">QNX 8.0 · Recorded in QEMU</option><option value="browser">Browser simulation</option></select></label>
+        <label>Test scenario<select id="strategy"></select></label>
+        <div id="guestPanel" hidden>
+          <p id="guestInfo"></p>
+          <label id="healOption" hidden><input type="checkbox" id="autoHeal">Auto-repair after live shutdown</label>
+          <button class="primary" id="boot" hidden>Stream live QNX</button>
+          <small id="liveInfo" hidden>Live demonstrations use 1.4 s guest ticks. The saved benchmark uses 100 ms ticks.</small>
+        </div>
+        <div class="pair">
+          <label>Deadline<select id="deadline"><option value="11">11 ticks</option><option value="12" selected>12 ticks</option><option value="13">13 ticks</option></select></label>
+          <label>Hidden reading<select id="hidden"></select></label>
+        </div>
+        <div class="between modelBar"><span id="modelTitle"></span><button id="editModel" class="link">Electrical model</button></div>
+        <div class="between"><span id="injection"></span><button id="edit" class="link">Configure<i data-i="arrow"></i></button></div>
+      </article>
+      <article id="diagnosis" class="diagnosis">
+        <div id="guide" aria-live="polite"></div>
+        <div id="diagnostic" aria-live="polite"></div>
+        <div class="bottom"><button class="primary" id="solve"></button><button id="reveal" class="link"></button></div>
+      </article>
+    
+       <article id="trace" class="trace">
+        <div class="between"><h2><i data-i="pulse"></i>Shared power trace</h2><button class="link" id="mask"></button></div>
+        <div class="between modelBar"><span id="powerModel"></span><button class="link" id="powerSettings">Edit model</button></div>
+        <div id="chart"></div>
+        <div class="legend"><span><b></b>Meter reading</span><span><b></b>Off command</span><span><b></b>Hidden reading</span></div>
+      
+         <div id="meterRange"></div>
+         <p id="powerHelp">Choose a tick to hide or restore its reading. A gap represents a missing measurement. Each of the six simulated loads draws 1 W when powered.</p>
+         <div id="advice"></div>
+         <h3>Parked energy estimate</h3>
+         <div class="pair"><label>Days<input id="days" type="number" min="1" max="365" value="30"></label><label>Vehicles<input type="number" id="fleet" min="1" max="1000000" value="1"></label></div>
+         <p id="energy" aria-live="polite"></p>
+       </article>
+       <section id="judge" hidden></section>
+       <section id="compare"></section><section id="log"></section>
+       <article id="files"><button id="benchmark"><i data-i="bars"></i>QNX benchmark</button><h2>Release decision</h2><div id="gate"></div><button id="report">Export decision</button><h3>Saved runs</h3><p>Export the complete run without the injected answer, or load a saved JSON run. Raw QNX .ndjson logs use the current simulated loads and meter gap.</p>
+       <div class="row"><button id="load"><i data-i="upload"></i>Load run</button><input id="file" hidden type="file" accept="application/json,.json,.ndjson"><button id="export"><i data-i="download"></i>Export run</button></div></article>
+      </div>
+    </div>
+    <footer>Simulated power &nbsp; · &nbsp; QNX guest disconnected</footer>
+  </aside>
+</main>
+<nav id="dock" aria-label="Vehicle applications">
+  <button data-tab="sensors"><i data-i="scan"></i>Sensors</button>
+  <button data-tab="sim" class="active"><i data-i="car"></i>Shutdown</button>
+  <button data-tab="setup"><i data-i="tune"></i>Controls</button>
+  <button data-tab="trace"><i data-i="pulse"></i>Power</button>
+  <button data-tab="diagnosis"><i data-i="scan"></i>Diagnosis</button>
+  <button data-tab="log"><i data-i="list"></i>Messages</button>
+  <button data-tab="compare"><i data-i="bars"></i>Compare</button>
+  <button data-tab="files"><i data-i="download"></i>Runs</button>
+</nav>
+<dialog id="dialog"><div class="between"><h2 id="dialogTitle"></h2><button aria-label="Close dialog" class="plain" id="close"><i data-i="close"></i></button></div><div id="dialogBody"></div></dialog>
+<script type="module" src="/web/view.mjs"></script>
+</body></html>
