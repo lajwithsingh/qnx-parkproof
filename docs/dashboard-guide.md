@@ -4,7 +4,7 @@ The complete feature-by-feature reference for the ParkProof dashboard. Start wit
 
 ParkProof runs six independent service processes on **QNX 8.0 in x86-64 QEMU**. Inspect real message timings, reproduce a shutdown regression and find stuck loads from one simulated power meter. The physical vehicle and all electricity readings are illustrative.
 
-[Native C runner](../guest/runner.c) · [Build and run on QNX](guest.md) · [Recorded IPC](../runs/guest/) · [Release comparison](../runs/release/README.md) · [Demo guide](demo.md) · [CI release gate](ci.md)
+[Native C runner](../guest/runner.c) · [Build and run on QNX](guest.md) · [Recorded IPC](../runs/guest/) · [Release comparison](../runs/release/README.md) · [CI release gate](ci.md)
 
 **Open [ParkProof.html](../ParkProof.html) in a modern browser** for the standalone version. The standalone file includes interactive simulations and recorded QNX evidence. Download it from the repository and open it locally. No server or QNX account is needed for this path.
 
