@@ -28,7 +28,7 @@ try{
   report={result:'INCONCLUSIVE',issues:[name==='fresh'?'Fresh QEMU capture failed. Check the private image and QEMU.':'Candidate evidence missing or unreadable']}
 }
 check('Offline build',['scripts/offline.mjs'])
-check('Plan arithmetic',['docs/verify-plan.mjs'])
+check('Plan arithmetic',['scripts/verify-plan.mjs'])
 const tests=(await readdir('api/tests',{recursive:true})).filter(p=>p.endsWith('.test.mjs')).sort()
 if(tests.length)check('Automated tests',['--test','--test-isolation=none',...tests.map(p=>'api/tests/'+p)])
 else checks.push({name:'Automated tests',passed:false})

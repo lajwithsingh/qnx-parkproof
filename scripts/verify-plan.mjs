@@ -1,5 +1,5 @@
 // Independent arithmetic check for the written example. No application imports or guest data.
-// Run from the repository root with node docs/verify-plan.mjs.
+// Run from the repository root with node scripts/verify-plan.mjs.
 import assert from 'node:assert/strict'
 
 const names = ['Charge', 'Cache', 'AppSync', 'History', 'Display', 'Telemetry']

@@ -110,12 +110,12 @@ The [GitHub Actions workflow](../.github/workflows/parkproof.yml) runs on record
 node scripts/report.mjs
 node scripts/offline.mjs
 node --test --test-isolation=none api/tests/acceptance/parkproof.test.mjs api/tests/*.test.mjs
-node docs/verify-plan.mjs
+node scripts/verify-plan.mjs
 ```
 
 The second command rebuilds the standalone file from the current sources. The [hardware](../web/drivetrain.mjs) and [transparent body](../web/shell.mjs) use the same [coordinates](../web/wireframe.mjs) in metres. The [WebGL rotation view](../web/rotation.mjs) and [software renderer](../web/paint.mjs) share geometry, materials and component IDs. Both run locally. The software renderer also adds contact shading after rotation. The [camera and controller](../web/cutaway.mjs) project sensor inputs, service endpoints and message paths together.
 
-The [scenario](../scenarios/demo/vehicle.mjs) defines routing and delivery requirements. [Host delivery](../api/core/messages.mjs), [meter simulation](../api/core/simulator.mjs), [diagnosis](../api/core/diagnosis.mjs) and [planning](../api/core/planner.mjs) are separate. The [guest adapter](../api/core/guest.mjs) validates NDJSON and derives command ticks from guest time. Use `node scripts/verify.mjs runs/guest/planned.ndjson none 9` to check a healthy control or replace `none` with `Cache,Display` to demonstrate a blocked release. See the [implementation plan](implementation-plan.md) and [guest setup](guest.md).
+The [scenario](../scenarios/demo/vehicle.mjs) defines routing and delivery requirements. [Host delivery](../api/core/messages.mjs), [meter simulation](../api/core/simulator.mjs), [diagnosis](../api/core/diagnosis.mjs) and [planning](../api/core/planner.mjs) are separate. The [guest adapter](../api/core/guest.mjs) validates NDJSON and derives command ticks from guest time. Use `node scripts/verify.mjs runs/guest/planned.ndjson none 9` to check a healthy control or replace `none` with `Cache,Display` to demonstrate a blocked release. See the [guest setup](guest.md).
 
 ## Design and dependencies
 

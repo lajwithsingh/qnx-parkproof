@@ -299,7 +299,6 @@ The **[ParkProof codelab](https://lajwithsingh.github.io/qnx-parkproof/tutorial/
 | [docs/dashboard-guide.md](docs/dashboard-guide.md) | Every dashboard feature: sensors, fault injection, replay, flight recorder, benchmark, electrical profiles, judge challenge |
 | [docs/guest.md](docs/guest.md) | Building and running the QNX guest, trace format, validation rules |
 | [docs/ci.md](docs/ci.md) | The GitHub Actions release gate |
-| [docs/demo.md](docs/demo.md) | Demo script |
 | [runs/release/README.md](runs/release/README.md) | Release comparison results |
 
 ## 7. Limitations

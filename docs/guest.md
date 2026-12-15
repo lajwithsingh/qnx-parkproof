@@ -37,7 +37,7 @@ node scripts/qemu.mjs all
 node scripts/report.mjs
 node scripts/offline.mjs
 node --test --test-isolation=none api/tests/acceptance/parkproof.test.mjs api/tests/*.test.mjs
-node docs/verify-plan.mjs
+node scripts/verify-plan.mjs
 node scripts/dev.mjs
 ```
 
