@@ -208,7 +208,7 @@ test('judge playback pauses for inspection, scrubs, resumes and restores manual 
 })
 
 test('public home offers the app and both videos without the old lesson navigation',async()=>{
-  const page=await read('index.html')
+  const page=await read('overview.html')
   const bytes=path=>readFile(new URL('../../tutorial/'+path,import.meta.url))
   assert.ok(page.includes(createHash('sha256').update(await bytes('ParkProof.zip')).digest('hex')))
   assert.match(page,/href="ParkProof.zip" download/)
