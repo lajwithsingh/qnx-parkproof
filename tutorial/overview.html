@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParkProof — QNX shutdown diagnostics</title>
+<meta name="description" content="Find out why a parked EV still draws power. Watch the ParkProof demonstration, download the full project and run a local QNX shutdown test.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2038%2040%22%3E%3Cg%20class%3D%22monogram%22%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2318e3ad%22%20d%3D%22M2%2010%2019%200l17%2010-7.4%204.4L19%208.8%209.5%2014.4Z%22/%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2300bba0%22%20d%3D%22M2%2012.7%209.5%2017v22L2%2034.6Z%22/%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2345c7f2%22%20d%3D%22M12.1%2018.3%2019%2014.2l5.1%203-5%203v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1%2037Z%22/%3E%0A%20%20%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f7f8;--sub:#b6bdc4;--green:#30e5b0;--line:#34393c;--dim:#202326;--blue:#83d1ff;--amber:#ffbc70}
+body{margin:0;background:#161719;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+html{scroll-padding-top:20px}
+header,main,footer{width:min(1190px,91vw);margin:auto}
+header,.row,footer,.caption,.tools{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header{padding-block:26px;border-bottom:1px solid var(--line)}
+.brand{display:block;width:clamp(145px,16vw,198px)}
+a{color:var(--green);text-underline-offset:4px}
+a:hover{color:white}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{letter-spacing:-.038em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(2.25rem,4.05vw,3.9rem);line-height:1.04;margin:13px 0 21px}
+h2{font-size:clamp(1.7rem,2.3vw,2.25rem);margin:8px 0 16px}
+h3{font-size:1.17rem;letter-spacing:-.02em;margin:0 0 10px}
+p,li,footer,.caption{color:var(--sub)}
+strong{color:var(--ink)}
+.kicker{display:block;text-transform:uppercase;letter-spacing:.13em;color:var(--green);font:600 .9rem/1.5 ui-monospace,monospace}
+nav a,.cta,button{font:600 .96rem/1.3 system-ui,sans-serif;text-decoration:none}
+nav a{color:var(--sub)}
+.cta,button{border:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;background:var(--green);color:#062219;min-height:46px;cursor:pointer}
+.cta:hover{color:#031913;background:#64f1c9}
+.cta svg,.play svg{width:21px;height:21px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.hero,.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr);gap:clamp(25px,4vw,62px);align-items:center}
+.hero{padding:clamp(36px,5vw,78px) 0}
+.hero p{font-size:1.1rem;max-width:50ch}
+.hero .tools{justify-content:flex-start;margin-top:24px;flex-wrap:wrap;gap:12px}
+small,.caption,footer{font-size:.9rem}
+small{display:block;color:var(--sub)}
+.player{position:relative;overflow:hidden;border-radius:18px;background:#161719;border:1px solid #3a4042;box-shadow:0 14px 42px #0003}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.play{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:linear-gradient(180deg,#0002,transparent 45%,#000a);color:white;align-items:end;justify-content:start;gap:13px;padding:22px;text-shadow:0 1px 6px #000}
+.play span{width:46px;height:46px;background:var(--green);color:#0d1c19;display:grid;place-items:center;border-radius:50%}
+.play:hover span{background:#fff}
+.play b{align-self:end;line-height:46px}
+.play[hidden]{display:none}
+.caption{margin:12px 2px 0;gap:10px;flex-wrap:wrap}
+.caption a{white-space:nowrap;text-decoration:none}
+section{border-top:1px solid var(--line);padding:42px 0}
+.hero{border:0}
+.cases{display:grid;gap:22px;grid-template-columns:repeat(3,1fr);margin-top:24px}
+.cases article{padding:20px 22px;border:1px solid var(--line);background:var(--dim);border-radius:14px}
+.metric{display:block;color:var(--amber);font-weight:600;font-size:1.4rem;margin-bottom:14px;letter-spacing:-.02em}
+article:last-child .metric{color:var(--green)}
+.explain{margin-top:18px;max-width:96ch}
+.split{align-items:start}
+ol{padding-left:24px;margin:16px 0}
+li{padding:0 0 11px 4px}
+li::marker{color:var(--green);font-weight:650}
+code{font:.94em/1.5 ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere}
+.command{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101214;border:1px solid var(--line);padding:14px 18px;border-radius:12px;margin:15px 0}
+.command code{color:var(--green)}
+.command button{min-height:38px;padding:9px 14px;font-size:.9rem;background:#2b3134;color:white}
+details{margin-top:16px}
+summary{cursor:pointer;color:var(--green);font-weight:600;padding-bottom:6px}
+details p+p{margin-top:11px}
+.digest{overflow-wrap:anywhere;margin-top:16px}
+footer{border-top:1px solid var(--line);padding:25px 0 42px;flex-wrap:wrap}
+@media(max-width:880px){
+.hero,.split{grid-template-columns:minmax(0,1fr);gap:26px}.hero p{max-width:none}header,main,footer{width:min(92vw,670px)}
+.cases{grid-template-columns:auto;gap:12px}.cases article{padding:18px}.metric{margin-bottom:6px}
+section{padding:28px 0}header{padding:19px 0}.hero{padding:32px 0}
+}
+@media(max-width:510px){
+header{gap:8px}nav a{font-size:.88rem}.tools{gap:10px}.brand{width:132px}.hero p{font-size:1rem}
+.play{padding:12px;gap:9px}.play b{font-size:.9rem}.play span{height:39px;width:39px}.play b{line-height:39px}
+}
+</style>
+</head>
+<body>
+<header><a aria-label="ParkProof home" href="#home"><svg class="brand" viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g class="monogram">
+    <path fill="#18e3ad" d="M2 10 19 0l17 10-7.4 4.4L19 8.8 9.5 14.4Z"/>
+    <path fill="#00bba0" d="M2 12.7 9.5 17v22L2 34.6Z"/>
+    <path fill="#45c7f2" d="M12.1 18.3 19 14.2l5.1 3-5 3v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1 37Z"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="3.25">
+    <path d="M49 29V12h9l3 3v4l-3 3h-9M65 29l6.6-17h2.8L81 29M67 24h12"/>
+    <path d="M88 29V12h9l3 3v3.5l-3 3h-9m7 0 6 7.5"/>
+    <path d="M108 10.4V29m0-7 12-11m-8 8 9 10M128 29V12h9l3 3v4l-3 3h-9"/>
+    <path d="M148 29V12h9l3 3v3.5l-3 3h-9m7 0 6 7.5"/>
+    <path d="M171 12h6l3 3v9l-3 3h-6l-3-3v-9ZM191 12h6l3 3v9l-3 3h-6l-3-3v-9ZM208 29V12h12m-12 7.5h10"/>
+  </g>
+</svg></a><nav class="tools"><a href="#download">Download</a><a href="#setup">Local setup</a></nav></header>
+<main id="home">
+<section class="hero" id="download">
+  <div>
+    <span class="kicker">QNX 8.0 · EV diagnostics</span>
+    <h1>Why is the battery draining after parking?</h1>
+    <p>Six services say they switched off. The car still draws <strong>2 watts</strong>. ParkProof compares their shutdown messages with one simulated power meter to find which systems stayed on.</p>
+    <div class="tools"><a class="cta" href="ParkProof.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download ParkProof</a><small>ZIP · 389 KB · Full source</small></div>
+    <small style="margin-top:12px">Extract the ZIP and open <strong>ParkProof.html</strong> to try the recorded demo. No installation required.</small>
+  </div>
+  <div id="judge">
+    <div class="player"><video controls playsinline preload="none" poster="media/vehicle.png" aria-label="Full ParkProof demonstration" src="media/demo.mp4"></video></div>
+    <div class="caption"><span>Application demo · 2:07</span><a href="media/demo.mp4" download>Download video ↓</a></div>
+  </div>
+</section>
+<section>
+  <span class="kicker">How ParkProof works</span>
+  <h2>Follow the shutdown from message to meter</h2>
+  <div class="cases">
+    <article><span class="metric">01 &nbsp; Missing confirmation</span><h3>Is the service responding?</h3><p>In <strong>Sensors</strong>, choose <strong>Inject fault</strong> and select Display on the car. When the worker stops responding, ParkProof detects the timeout, replaces it and checks all six services again.</p></article>
+    <article><span class="metric">02 &nbsp; 2 W remaining</span><h3>Which loads are still on?</h3><p>In the separate <strong>Shutdown</strong> test, choose <strong>Find the drain</strong>. All six services confirmed shutdown. One missing meter reading leaves two possible pairs of loads. Either would use 24 Wh over 12 hours.</p></article>
+    <article><span class="metric">03 &nbsp; 0 W on retest</span><h3>Did the fix work?</h3><p>Choose <strong>Retest with a longer gap</strong> to isolate Cache and Display. The draw stays at 2 W. Now clear the simulated faults in <strong>Controls</strong> and repeat the optimized test. Verify 0 W in <strong>Power</strong>.</p></article>
+  </div>
+  <p class="explain">A missing confirmation leaves shutdown unverified. Even a successful confirmation cannot measure electricity. ParkProof checks both, and blocks a release if the simulated loads stay on. Open <strong>Runs</strong> to export the evidence.</p>
+</section>
+<section id="setup" class="split">
+  <div>
+    <span class="kicker">Local setup</span>
+    <h2>Run fresh QNX tests</h2>
+    <p>Use this route to run the full application against your own virtual machine. The downloaded HTML alone plays recorded tests.</p>
+    <ol>
+      <li><strong>Prepare Linux.</strong> Install Bash, GNU Make, Node.js 24, <code>qemu-system-x86_64</code> and a licensed <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html">QNX SDP 8.0</a> with the x86-64 target.</li>
+      <li><strong>Extract <a href="ParkProof.zip" download>ParkProof.zip</a>.</strong> Open a terminal inside the folder containing <code>scripts</code> and <code>guest</code>. Run the command below.
+      <div class="command"><code id="cmd">bash scripts/live.sh</code><button id="copy" type="button">Copy</button></div></li>
+      <li><strong>Open the local address</strong> printed in the terminal, usually <code>http://127.0.0.1:4173</code>. Leave the terminal running. Choose <strong>Shutdown → Go live</strong> to stream fresh QNX messages. Press Ctrl+C in the terminal to stop.</li>
+    </ol>
+  </div>
+  <div>
+    <div class="player"><video controls playsinline preload="none" poster="media/setup.jpg" aria-label="Setup and first run" src="media/setup.mp4"></video></div>
+    <div class="caption"><span>Installation and first run · 1:29</span><a href="media/setup.mp4" download>Download video ↓</a></div>
+    <details><summary>Using a different SDK path or missing a tool?</summary>
+      <p>The launcher checks <code>$HOME/qnx800</code>. For a different install use <code>PARKPROOF_SDP=/path/to/qnx800 bash scripts/live.sh</code>.</p>
+      <p>Load <code>source "$HOME/qnx800/qnxsdp-env.sh"</code> with your actual path. Run <code>command -v qcc mkifs make node qemu-system-x86_64</code>. You should see five paths. If Go live is missing, check that you opened the local address instead of the HTML file.</p>
+    </details>
+    <details><summary>What’s inside the download?</summary>
+      <p>The portable dashboard, QNX C source, local server, build scripts, sample recordings and a small message-passing exercise in <code>tutorial/lab</code>. Start with <code>START-HERE.md</code>. The SDK, licenses and boot images stay on your machine.</p>
+      <small class="digest">SHA-256 &nbsp; aa7ac3e810214dc92c6b7a291d2198faf5b936211c6f2f2d5698de31c87cdad3</small>
+    </details>
+  </div>
+</section>
+</main>
+<footer><span>ParkProof · QNX 8.0 in QEMU · Simulated vehicle and power</span><a href="#home">Back to top ↑</a></footer>
+<script>
+const players=[...document.querySelectorAll('video')]
+players.forEach((video,index)=>{
+  const play=document.createElement('button')
+  play.className='play'
+  play.innerHTML='<span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span><b>'+(index?'Watch the setup guide':'Watch the full demo')+'</b>'
+  video.after(play)
+  play.onclick=()=>{play.hidden=true;video.play().catch(()=>{play.hidden=true})}
+  video.onplay=()=>{play.hidden=true;for(const other of players)if(video!==other)other.pause()}
+  video.onended=()=>{play.hidden=false}
+})
+document.getElementById('copy').onclick=async function(){
+  const code=document.getElementById('cmd')
+  try{await navigator.clipboard.writeText(code.textContent);this.textContent='Copied'}
+  catch{const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);this.textContent='Selected'}
+  setTimeout(()=>this.textContent='Copy',1700)
+}
+if(['#build','#test','#debug'].includes(location.hash))document.getElementById('setup').scrollIntoView()
+</script>
+</body>
+</html>

@@ -3,164 +3,441 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ParkProof — QNX shutdown diagnostics</title>
-<meta name="description" content="Find out why a parked EV still draws power. Watch the ParkProof demonstration, download the full project and run a local QNX shutdown test.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2038%2040%22%3E%3Cg%20class%3D%22monogram%22%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2318e3ad%22%20d%3D%22M2%2010%2019%200l17%2010-7.4%204.4L19%208.8%209.5%2014.4Z%22/%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2300bba0%22%20d%3D%22M2%2012.7%209.5%2017v22L2%2034.6Z%22/%3E%0A%20%20%20%20%3Cpath%20fill%3D%22%2345c7f2%22%20d%3D%22M12.1%2018.3%2019%2014.2l5.1%203-5%203v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1%2037Z%22/%3E%0A%20%20%3C/g%3E%3C/svg%3E">
+<title>Codelab · Was it never received, or never answered? QNX 8.0 IPC timeouts</title>
+<meta name="description" content="A hands-on QNX 8.0 codelab. Build a two-process MsgSend/MsgReceive/MsgReply program in C, boot it in QEMU, and use TimerTimeout plus a server-side log to tell a dead server from a silent one.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 40'%3E%3Cpath fill='%2318e3ad' d='M2 10 19 0l17 10-7.4 4.4L19 8.8 9.5 14.4Z'/%3E%3Cpath fill='%2300bba0' d='M2 12.7 9.5 17v22L2 34.6Z'/%3E%3Cpath fill='%2345c7f2' d='M12.1 18.3 19 14.2l5.1 3-5 3v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1 37Z'/%3E%3C/svg%3E">
 <style>
+:root{--bg:#0d1114;--panel:#151b1f;--panel2:#1b2227;--line:#2a3238;--text:#eef3f6;--sub:#a3b0ba;--green:#18e3ad;--blue:#45c7f2;--amber:#ffba60;--red:#ff7a7a;--violet:#b18cff}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--ink:#f6f7f8;--sub:#b6bdc4;--green:#30e5b0;--line:#34393c;--dim:#202326;--blue:#83d1ff;--amber:#ffbc70}
-body{margin:0;background:#161719;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
-html{scroll-padding-top:20px}
-header,main,footer{width:min(1190px,91vw);margin:auto}
-header,.row,footer,.caption,.tools{display:flex;align-items:center;justify-content:space-between;gap:18px}
-header{padding-block:26px;border-bottom:1px solid var(--line)}
-.brand{display:block;width:clamp(145px,16vw,198px)}
-a{color:var(--green);text-underline-offset:4px}
-a:hover{color:white}
-h1,h2,h3,p{margin:0}
-h1,h2,h3{letter-spacing:-.038em;line-height:1.12;text-wrap:balance}
-h1{font-size:clamp(2.25rem,4.05vw,3.9rem);line-height:1.04;margin:13px 0 21px}
-h2{font-size:clamp(1.7rem,2.3vw,2.25rem);margin:8px 0 16px}
-h3{font-size:1.17rem;letter-spacing:-.02em;margin:0 0 10px}
-p,li,footer,.caption{color:var(--sub)}
-strong{color:var(--ink)}
-.kicker{display:block;text-transform:uppercase;letter-spacing:.13em;color:var(--green);font:600 .9rem/1.5 ui-monospace,monospace}
-nav a,.cta,button{font:600 .96rem/1.3 system-ui,sans-serif;text-decoration:none}
-nav a{color:var(--sub)}
-.cta,button{border:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;background:var(--green);color:#062219;min-height:46px;cursor:pointer}
-.cta:hover{color:#031913;background:#64f1c9}
-.cta svg,.play svg{width:21px;height:21px}
-:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
-.hero,.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr);gap:clamp(25px,4vw,62px);align-items:center}
-.hero{padding:clamp(36px,5vw,78px) 0}
-.hero p{font-size:1.1rem;max-width:50ch}
-.hero .tools{justify-content:flex-start;margin-top:24px;flex-wrap:wrap;gap:12px}
-small,.caption,footer{font-size:.9rem}
-small{display:block;color:var(--sub)}
-.player{position:relative;overflow:hidden;border-radius:18px;background:#161719;border:1px solid #3a4042;box-shadow:0 14px 42px #0003}
-video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
-.play{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:linear-gradient(180deg,#0002,transparent 45%,#000a);color:white;align-items:end;justify-content:start;gap:13px;padding:22px;text-shadow:0 1px 6px #000}
-.play span{width:46px;height:46px;background:var(--green);color:#0d1c19;display:grid;place-items:center;border-radius:50%}
-.play:hover span{background:#fff}
-.play b{align-self:end;line-height:46px}
-.play[hidden]{display:none}
-.caption{margin:12px 2px 0;gap:10px;flex-wrap:wrap}
-.caption a{white-space:nowrap;text-decoration:none}
-section{border-top:1px solid var(--line);padding:42px 0}
-.hero{border:0}
-.cases{display:grid;gap:22px;grid-template-columns:repeat(3,1fr);margin-top:24px}
-.cases article{padding:20px 22px;border:1px solid var(--line);background:var(--dim);border-radius:14px}
-.metric{display:block;color:var(--amber);font-weight:600;font-size:1.4rem;margin-bottom:14px;letter-spacing:-.02em}
-article:last-child .metric{color:var(--green)}
-.explain{margin-top:18px;max-width:96ch}
-.split{align-items:start}
-ol{padding-left:24px;margin:16px 0}
-li{padding:0 0 11px 4px}
-li::marker{color:var(--green);font-weight:650}
-code{font:.94em/1.5 ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere}
-.command{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101214;border:1px solid var(--line);padding:14px 18px;border-radius:12px;margin:15px 0}
-.command code{color:var(--green)}
-.command button{min-height:38px;padding:9px 14px;font-size:.9rem;background:#2b3134;color:white}
-details{margin-top:16px}
-summary{cursor:pointer;color:var(--green);font-weight:600;padding-bottom:6px}
-details p+p{margin-top:11px}
-.digest{overflow-wrap:anywhere;margin-top:16px}
-footer{border-top:1px solid var(--line);padding:25px 0 42px;flex-wrap:wrap}
-@media(max-width:880px){
-.hero,.split{grid-template-columns:minmax(0,1fr);gap:26px}.hero p{max-width:none}header,main,footer{width:min(92vw,670px)}
-.cases{grid-template-columns:auto;gap:12px}.cases article{padding:18px}.metric{margin-bottom:6px}
-section{padding:28px 0}header{padding:19px 0}.hero{padding:32px 0}
-}
-@media(max-width:510px){
-header{gap:8px}nav a{font-size:.88rem}.tools{gap:10px}.brand{width:132px}.hero p{font-size:1rem}
-.play{padding:12px;gap:9px}.play b{font-size:.9rem}.play span{height:39px;width:39px}.play b{line-height:39px}
-}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Ubuntu,sans-serif}
+a{color:var(--blue)}
+code{font-family:ui-monospace,"Ubuntu Mono",Consolas,monospace;font-size:.92em;background:#0a0e10;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:#d7f7ec}
+pre{position:relative;background:#0a0e10;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,"Ubuntu Mono",Consolas,monospace;color:#d7e3ea;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#6f7d87}pre .k{color:var(--green);font-weight:600}pre .s{color:var(--amber)}pre .h{background:#123b31;display:inline-block;width:100%}
+pre button{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+pre button:hover{color:var(--text)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;background:rgba(13,17,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top b{display:flex;gap:8px;align-items:center}.top b svg{width:22px}
+.top .ttl{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .rt{margin-left:auto;display:flex;gap:14px;font-size:14px;white-space:nowrap}
+.top .rt a{color:var(--sub);text-decoration:none}.top .rt a:hover{color:var(--text)}
+.bar{height:3px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 59px)}
+aside{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:59px;height:calc(100vh - 59px);overflow:auto}
+aside .meta{padding:4px 10px 14px;color:var(--sub);font-size:13px;border-bottom:1px solid var(--line);margin-bottom:10px}
+aside ol{list-style:none;margin:0;padding:0;counter-reset:n}
+aside li{counter-increment:n}
+aside button{all:unset;cursor:pointer;display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--sub)}
+aside button::before{content:counter(n);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-size:12px}
+aside button.done::before{content:"✓";background:#0f3b33;color:var(--green);border-color:#1f5f4f}
+aside button.on{background:var(--panel2);color:var(--text)}
+aside button.on::before{border-color:var(--green);color:var(--green)}
+aside button span.t{font-size:12px;color:#6f7d87}
+main{padding:34px 48px 80px;max-width:900px}
+section.step{display:none}section.step.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.kicker{color:var(--green);font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:34px;line-height:1.15;margin:8px 0 14px}
+h2{font-size:28px;line-height:1.2;margin:6px 0 14px}
+h3{font-size:18px;margin:26px 0 8px}
+p.lede{font-size:18px;color:var(--sub)}
+.dur{display:inline-block;font-size:13px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h4{margin:0 0 6px;font-size:15px}
+.card ul{margin:0;padding-left:18px;color:var(--sub);font-size:14.5px}
+.note,.check,.warn{border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px;border:1px solid}
+.note{background:#0f1c24;border-color:#1f4256}
+.check{background:#0f2420;border-color:#1f5f4f}
+.check::before{content:"✓ You should see";display:block;font-weight:700;color:var(--green);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.warn{background:#261d10;border-color:#5a4220}
+.warn::before{content:"Watch out";display:block;font-weight:700;color:var(--amber);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:650;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:15px;text-decoration:none}
+.btn.p{background:var(--green);color:#04130f;border-color:var(--green)}
+.btn[disabled]{opacity:.35;cursor:default}
+/* state machine */
+.sm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.st{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center;transition:.25s}
+.st b{display:block;font-size:15px}.st small{color:var(--sub)}
+.st.act{border-color:var(--green);background:#0f2a24;box-shadow:0 0 0 4px rgba(24,227,173,.08)}
+.st.bad{border-color:var(--red);background:#2a1414}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ctl button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+.ctl button.on{border-color:var(--green);color:var(--green)}
+.log{font:13px/1.6 ui-monospace,monospace;background:#0a0e10;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:96px;color:var(--sub)}
+.log .g{color:var(--green)}.log .r{color:var(--red)}.log .a{color:var(--amber)}
+/* timeline */
+.tl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.tlrow{display:grid;grid-template-columns:120px 1fr 110px;gap:12px;align-items:center;margin:12px 0;font-size:14px}
+.track{position:relative;height:30px;background:#0a0e10;border:1px solid var(--line);border-radius:6px}
+.track .span{position:absolute;top:5px;bottom:5px;border-radius:4px}
+.track .mk{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--green)}
+.track .mk::after{content:attr(data-l);position:absolute;top:-18px;left:4px;font-size:11px;color:var(--green);white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* quiz */
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.q p{margin:0 0 10px;font-weight:600}
+.q label{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;font-size:15px}
+.q label:hover{border-color:#3a464e}
+.q input{margin-right:10px;accent-color:var(--green)}
+.q .fb{font-size:14px;margin-top:8px;min-height:1.2em}
+.q.ok{border-color:#1f5f4f}.q.no{border-color:#5a2a2a}
+.score{font-size:18px;font-weight:700}
+.ann{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 60px}.grid,.sm,.ann{grid-template-columns:1fr}.top .ttl{display:none}.tlrow{grid-template-columns:90px 1fr}.tlrow .v{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><a aria-label="ParkProof home" href="#home"><svg class="brand" viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <g class="monogram">
-    <path fill="#18e3ad" d="M2 10 19 0l17 10-7.4 4.4L19 8.8 9.5 14.4Z"/>
-    <path fill="#00bba0" d="M2 12.7 9.5 17v22L2 34.6Z"/>
-    <path fill="#45c7f2" d="M12.1 18.3 19 14.2l5.1 3-5 3v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1 37Z"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="3.25">
-    <path d="M49 29V12h9l3 3v4l-3 3h-9M65 29l6.6-17h2.8L81 29M67 24h12"/>
-    <path d="M88 29V12h9l3 3v3.5l-3 3h-9m7 0 6 7.5"/>
-    <path d="M108 10.4V29m0-7 12-11m-8 8 9 10M128 29V12h9l3 3v4l-3 3h-9"/>
-    <path d="M148 29V12h9l3 3v3.5l-3 3h-9m7 0 6 7.5"/>
-    <path d="M171 12h6l3 3v9l-3 3h-6l-3-3v-9ZM191 12h6l3 3v9l-3 3h-6l-3-3v-9ZM208 29V12h12m-12 7.5h10"/>
-  </g>
-</svg></a><nav class="tools"><a href="#download">Download</a><a href="#setup">Local setup</a></nav></header>
-<main id="home">
-<section class="hero" id="download">
-  <div>
-    <span class="kicker">QNX 8.0 · EV diagnostics</span>
-    <h1>Why is the battery draining after parking?</h1>
-    <p>Six services say they switched off. The car still draws <strong>2 watts</strong>. ParkProof compares their shutdown messages with one simulated power meter to find which systems stayed on.</p>
-    <div class="tools"><a class="cta" href="ParkProof.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download ParkProof</a><small>ZIP · 389 KB · Full source</small></div>
-    <small style="margin-top:12px">Extract the ZIP and open <strong>ParkProof.html</strong> to try the recorded demo. No installation required.</small>
+<div class="top">
+  <b><svg viewBox="0 0 38 40"><path fill="#18e3ad" d="M2 10 19 0l17 10-7.4 4.4L19 8.8 9.5 14.4Z"/><path fill="#00bba0" d="M2 12.7 9.5 17v22L2 34.6Z"/><path fill="#45c7f2" d="M12.1 18.3 19 14.2l5.1 3-5 3v4.1l9.6-5.6V17l7.3-4.3v10.4L12.1 37Z"/></svg>ParkProof Codelab</b>
+  <span class="ttl">Was it never received, or never answered? · QNX 8.0 IPC timeouts</span>
+  <span class="rt"><a href="../">Project home</a><a href="../ParkProof.html">Dashboard</a><a href="https://github.com/lajwithsingh/qnx-parkproof/tree/main/tutorial/lab">Lab source</a></span>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div class="layout">
+<aside>
+  <div class="meta"><b style="color:var(--text)">QNX 8.0 · C · QEMU x86-64</b><br>≈ 45 minutes · Intermediate<br>Last tested 15 Dec 2026 on QNX 8.0.0</div>
+  <ol id="toc"></ol>
+</aside>
+<main id="main">
+
+<!-- 1 -->
+<section class="step" data-title="Overview" data-min="3">
+  <div class="kicker">Step 1 · Overview</div>
+  <h1>Was it never received, or never answered?</h1>
+  <p class="lede">A <code>MsgSend()</code> that returns <code>ETIMEDOUT</code> looks the same whether the server was dead or merely silent. In a car, that difference decides whether a load may still be drawing power. In this codelab you will make QNX 8.0 tell you which one happened.</p>
+  <div class="grid">
+    <div class="card"><h4>🧱 What you'll build</h4><ul><li>A two-process C program using native QNX message passing</li><li>A 20 MB bootable QNX image</li><li>A host script that boots it in QEMU three times and validates the evidence</li></ul></div>
+    <div class="card"><h4>🎓 What you'll learn</h4><ul><li><code>ChannelCreate</code>, <code>ConnectAttach</code>, <code>MsgSend</code>, <code>MsgReceive</code>, <code>MsgReply</code></li><li>The SEND-blocked and REPLY-blocked states</li><li>Kernel timeouts with <code>TimerTimeout</code></li><li><code>qcc</code> and <code>mkifs</code></li></ul></div>
+    <div class="card"><h4>🧰 What you'll need</h4><ul><li>Linux x86-64 host</li><li>QNX SDP 8.0 (free via QNX Everywhere)</li><li><code>qemu-system-x86_64</code>, GNU Make</li><li>Node.js 24 (no npm packages)</li></ul></div>
   </div>
-  <div id="judge">
-    <div class="player"><video controls playsinline preload="none" poster="media/vehicle.png" aria-label="Full ParkProof demonstration" src="media/demo.mp4"></video></div>
-    <div class="caption"><span>Application demo · 2:07</span><a href="media/demo.mp4" download>Download video ↓</a></div>
-  </div>
+  <div class="note"><b>No QNX install yet?</b> You can still do every step. Steps 3, 8 and 9 are interactive and use real traces recorded on QNX 8.0.0 in QEMU, so you can learn the concepts first and run the build later.</div>
+  <h3>Why this matters</h3>
+  <p>QNX message passing is <em>synchronous</em>: the sender blocks until the receiver replies. That makes the reply a real acknowledgement. But it also means a sender can block forever on a server that crashed, hung, or simply chose not to answer. QNX lets you put a kernel-enforced deadline on that wait with <code>TimerTimeout()</code>. The catch is that the timeout alone does not say <em>where</em> the message was stuck. You will fix that with one extra timestamp on the server side.</p>
+  <p>This exact pattern guards the shutdown of six services in <a href="../">ParkProof</a>, where an unanswered "switch off" means "physical state unknown", not "off".</p>
 </section>
-<section>
-  <span class="kicker">How ParkProof works</span>
-  <h2>Follow the shutdown from message to meter</h2>
-  <div class="cases">
-    <article><span class="metric">01 &nbsp; Missing confirmation</span><h3>Is the service responding?</h3><p>In <strong>Sensors</strong>, choose <strong>Inject fault</strong> and select Display on the car. When the worker stops responding, ParkProof detects the timeout, replaces it and checks all six services again.</p></article>
-    <article><span class="metric">02 &nbsp; 2 W remaining</span><h3>Which loads are still on?</h3><p>In the separate <strong>Shutdown</strong> test, choose <strong>Find the drain</strong>. All six services confirmed shutdown. One missing meter reading leaves two possible pairs of loads. Either would use 24 Wh over 12 hours.</p></article>
-    <article><span class="metric">03 &nbsp; 0 W on retest</span><h3>Did the fix work?</h3><p>Choose <strong>Retest with a longer gap</strong> to isolate Cache and Display. The draw stays at 2 W. Now clear the simulated faults in <strong>Controls</strong> and repeat the optimized test. Verify 0 W in <strong>Power</strong>.</p></article>
-  </div>
-  <p class="explain">A missing confirmation leaves shutdown unverified. Even a successful confirmation cannot measure electricity. ParkProof checks both, and blocks a release if the simulated loads stay on. Open <strong>Runs</strong> to export the evidence.</p>
+
+<!-- 2 -->
+<section class="step" data-title="Set up QNX SDP 8.0 and QEMU" data-min="10">
+  <div class="kicker">Step 2 · Setup</div>
+  <h2>Set up QNX SDP 8.0 and QEMU</h2>
+  <ol>
+    <li>Get a free non-commercial licence and install <b>QNX SDP 8.0</b> with the <b>x86-64 target</b> from <a href="https://www.qnx.com/products/everywhere/">QNX Everywhere</a>. The default location is <code>~/qnx800</code>.</li>
+    <li>Install the emulator and build tools:</li>
+  </ol>
+<pre><code>sudo apt install qemu-system-x86 make
+# Node.js 24 from https://nodejs.org (no npm packages needed)</code></pre>
+  <ol start="3"><li>Get the lab source and load the QNX environment in the same shell:</li></ol>
+<pre><code>git clone https://github.com/lajwithsingh/qnx-parkproof.git
+cd qnx-parkproof/tutorial/lab
+source ~/qnx800/qnxsdp-env.sh
+command -v qcc mkifs make qemu-system-x86_64 node</code></pre>
+  <div class="check">Five paths printed, one per tool. <code>qcc</code> and <code>mkifs</code> come from <code>~/qnx800/host/linux/x86_64/usr/bin</code>.</div>
+  <div class="warn">If <code>qcc</code> is missing, the environment script was run in a different terminal. <code>source</code> it again in the shell you build from. KVM is <b>not</b> required; the lab uses TCG software emulation.</div>
+  <h3>What is in the folder</h3>
+  <table>
+    <tr><th>File</th><th>Purpose</th></tr>
+    <tr><td><code>ipc.c</code></td><td>The QNX program: one server, one client, three modes</td></tr>
+    <tr><td><code>Makefile</code></td><td>Cross-compiles with <code>qcc</code> and packs the image with <code>mkifs</code></td></tr>
+    <tr><td><code>lab.build</code></td><td>The mkifs buildfile: kernel, serial driver, the program</td></tr>
+    <tr><td><code>run.mjs</code></td><td>Boots QEMU once per mode, feeds the mode over serial, collects JSON</td></tr>
+    <tr><td><code>check.mjs</code></td><td>Validates every trace (also used by this page)</td></tr>
+  </table>
 </section>
-<section id="setup" class="split">
-  <div>
-    <span class="kicker">Local setup</span>
-    <h2>Run fresh QNX tests</h2>
-    <p>Use this route to run the full application against your own virtual machine. The downloaded HTML alone plays recorded tests.</p>
-    <ol>
-      <li><strong>Prepare Linux.</strong> Install Bash, GNU Make, Node.js 24, <code>qemu-system-x86_64</code> and a licensed <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html">QNX SDP 8.0</a> with the x86-64 target.</li>
-      <li><strong>Extract <a href="ParkProof.zip" download>ParkProof.zip</a>.</strong> Open a terminal inside the folder containing <code>scripts</code> and <code>guest</code>. Run the command below.
-      <div class="command"><code id="cmd">bash scripts/live.sh</code><button id="copy" type="button">Copy</button></div></li>
-      <li><strong>Open the local address</strong> printed in the terminal, usually <code>http://127.0.0.1:4173</code>. Leave the terminal running. Choose <strong>Shutdown → Go live</strong> to stream fresh QNX messages. Press Ctrl+C in the terminal to stop.</li>
-    </ol>
-  </div>
-  <div>
-    <div class="player"><video controls playsinline preload="none" poster="media/setup.jpg" aria-label="Setup and first run" src="media/setup.mp4"></video></div>
-    <div class="caption"><span>Installation and first run · 1:29</span><a href="media/setup.mp4" download>Download video ↓</a></div>
-    <details><summary>Using a different SDK path or missing a tool?</summary>
-      <p>The launcher checks <code>$HOME/qnx800</code>. For a different install use <code>PARKPROOF_SDP=/path/to/qnx800 bash scripts/live.sh</code>.</p>
-      <p>Load <code>source "$HOME/qnx800/qnxsdp-env.sh"</code> with your actual path. Run <code>command -v qcc mkifs make node qemu-system-x86_64</code>. You should see five paths. If Go live is missing, check that you opened the local address instead of the HTML file.</p>
-    </details>
-    <details><summary>What’s inside the download?</summary>
-      <p>The portable dashboard, QNX C source, local server, build scripts, sample recordings and a small message-passing exercise in <code>tutorial/lab</code>. Start with <code>START-HERE.md</code>. The SDK, licenses and boot images stay on your machine.</p>
-      <small class="digest">SHA-256 &nbsp; aa7ac3e810214dc92c6b7a291d2198faf5b936211c6f2f2d5698de31c87cdad3</small>
-    </details>
-  </div>
+
+<!-- 3 -->
+<section class="step" data-title="QNX message passing in 5 minutes" data-min="5">
+  <div class="kicker">Step 3 · Concepts</div>
+  <h2>QNX message passing in 5 minutes</h2>
+  <p>A server creates a <b>channel</b>. A client attaches a <b>connection</b> to it. Then three calls move one message and its answer:</p>
+  <table>
+    <tr><th>Call</th><th>Who</th><th>What the kernel does</th></tr>
+    <tr><td><code>MsgSend()</code></td><td>client</td><td>Copies the message. The client becomes <b>SEND-blocked</b> until the server receives it, then <b>REPLY-blocked</b> until the server replies.</td></tr>
+    <tr><td><code>MsgReceive()</code></td><td>server</td><td>Takes the next message. The client moves from SEND-blocked to REPLY-blocked.</td></tr>
+    <tr><td><code>MsgReply()</code></td><td>server</td><td>Copies the answer into the client's buffer and unblocks it.</td></tr>
+  </table>
+  <h3>Try it: step a message through the kernel states</h3>
+  <p>Pick a scenario, then press <b>Next</b>. Watch which state the client is stuck in when the 1-second timer fires.</p>
+  <div class="ctl" id="scen"><button data-m="reply" class="on">Server replies</button><button data-m="no-receive">Server never receives</button><button data-m="no-reply">Server never replies</button></div>
+  <div class="sm"><div class="st" id="s0"><b>READY</b><small>client running</small></div><div class="st" id="s1"><b>SEND-blocked</b><small>waiting for MsgReceive</small></div><div class="st" id="s2"><b>REPLY-blocked</b><small>waiting for MsgReply</small></div></div>
+  <div class="ctl"><button id="nx">Next ▸</button><button id="rs">Reset</button></div>
+  <div class="log" id="slog"></div>
+  <div class="note" style="margin-top:16px">Key insight: both failures end in the same <code>ETIMEDOUT</code>. Only the server knows whether it ever called <code>MsgReceive()</code>. So the server must leave its own evidence.</div>
 </section>
-</main>
-<footer><span>ParkProof · QNX 8.0 in QEMU · Simulated vehicle and power</span><a href="#home">Back to top ↑</a></footer>
-<script>
-const players=[...document.querySelectorAll('video')]
-players.forEach((video,index)=>{
-  const play=document.createElement('button')
-  play.className='play'
-  play.innerHTML='<span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg></span><b>'+(index?'Watch the setup guide':'Watch the full demo')+'</b>'
-  video.after(play)
-  play.onclick=()=>{play.hidden=true;video.play().catch(()=>{play.hidden=true})}
-  video.onplay=()=>{play.hidden=true;for(const other of players)if(video!==other)other.pause()}
-  video.onended=()=>{play.hidden=false}
-})
-document.getElementById('copy').onclick=async function(){
-  const code=document.getElementById('cmd')
-  try{await navigator.clipboard.writeText(code.textContent);this.textContent='Copied'}
-  catch{const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);this.textContent='Selected'}
-  setTimeout(()=>this.textContent='Copy',1700)
+
+<!-- 4 -->
+<section class="step" data-title="Write the server" data-min="5">
+  <div class="kicker">Step 4 · Code</div>
+  <h2>Write the server: receive, log, maybe reply</h2>
+  <p>The server receives one request, <b>stamps the receipt on its own clock and logs it before deciding whether to reply</b>. That log line is the independent evidence that separates the two failures.</p>
+<pre><code><span class="k">static int</span> serve(<span class="k">int</span> chid, pid_t child, <span class="k">int</span> reply) {
+    <span class="k">union</span> { <span class="k">struct</span> _pulse pulse; uint32_t request; } msg;
+    <span class="k">struct</span> _msg_info info;
+<span class="h">    rcvid_t rcvid = <span class="k">MsgReceive</span>(chid, &amp;msg, <span class="k">sizeof</span> msg, &amp;info);</span>
+<span class="h">    uint64_t received = stamp();            <span class="c">/* server-side evidence */</span></span>
+    <span class="k">if</span> (rcvid &lt;= 0 || info.pid != child || info.srcmsglen != <span class="k">sizeof</span> msg.request ||
+        msg.request != 42) <span class="k">return</span> 14;       <span class="c">/* reject pulses and strangers */</span>
+    printf(<span class="s">"{\"event\":\"receive\",...,\"received\":\"%" PRIu64 "\"}\n"</span>, ..., received);
+    <span class="k">if</span> (fflush(stdout)) <span class="k">return</span> 15;          <span class="c">/* log BEFORE the reply decision */</span>
+<span class="h">    <span class="k">if</span> (reply &amp;&amp; <span class="k">MsgReply</span>(rcvid, 0, &amp;msg.request, <span class="k">sizeof</span> msg.request) &lt; 0)</span>
+        <span class="k">return</span> 16;
+    <span class="k">return</span> 0;
+}</code></pre>
+  <div class="ann">
+    <div class="card"><h4>Why check <code>info.pid</code>?</h4><ul><li>Any process could attach to the channel. The server only trusts its own forked child and the exact message size.</li></ul></div>
+    <div class="card"><h4>Why a union with <code>_pulse</code>?</h4><ul><li><code>MsgReceive</code> can also deliver pulses (<code>rcvid == 0</code>). The buffer must be big enough for either.</li></ul></div>
+  </div>
+  <p>Full source: <a href="https://github.com/lajwithsingh/qnx-parkproof/blob/main/tutorial/lab/ipc.c">tutorial/lab/ipc.c</a>. In <code>main()</code>, the server calls <code>ChannelCreate(0)</code>, prints its PID, and <code>fork()</code>s the client.</p>
+  <div class="note">In <b>no-receive</b> mode, <code>main()</code> simply never calls <code>serve()</code>: the channel stays open but nobody receives. In <b>no-reply</b> mode, <code>serve()</code> runs with <code>reply = 0</code>.</div>
+</section>
+
+<!-- 5 -->
+<section class="step" data-title="Write the client with a kernel timeout" data-min="5">
+  <div class="kicker">Step 5 · Code</div>
+  <h2>Write the client: one send, one kernel deadline</h2>
+<pre><code><span class="k">static int</span> client(pid_t server, <span class="k">int</span> chid, uint64_t budget_ns) {
+    <span class="k">int</span> coid = <span class="k">ConnectAttach</span>(0, server, chid, _NTO_SIDE_CHANNEL, 0);
+    <span class="k">const</span> uint32_t request = 42;  uint32_t ack = 0;
+    uint64_t start = stamp();
+<span class="h">    <span class="k">int</span> flags = _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY;   <span class="c">/* cover BOTH blocked states */</span></span>
+<span class="h">    <span class="k">TimerTimeout</span>(CLOCK_MONOTONIC, flags, NULL, &amp;budget_ns, NULL);</span>
+<span class="h">    <span class="k">long</span> status = <span class="k">MsgSend</span>(coid, &amp;request, <span class="k">sizeof</span> request, &amp;ack, <span class="k">sizeof</span> ack);</span>
+    <span class="k">int</span> error = errno;
+    uint64_t end = stamp();
+    ...  <span class="c">/* "ack" if status == 0, "timeout" if errno == ETIMEDOUT */</span>
+}</code></pre>
+  <h3>Three rules for <code>TimerTimeout</code></h3>
+  <table>
+    <tr><th>Rule</th><th>Why</th></tr>
+    <tr><td><b>Arm it immediately before the blocking call.</b></td><td>It is a one-shot timeout for the <em>next</em> kernel call that blocks in a listed state. Any kernel call in between (even a <code>printf</code> that blocks) can consume or disarm it.</td></tr>
+    <tr><td><b>List both <code>_NTO_TIMEOUT_SEND</code> and <code>_NTO_TIMEOUT_REPLY</code>.</b></td><td>With only <code>SEND</code>, a server that receives but never replies hangs you forever.</td></tr>
+    <tr><td><b>The timeout is relative, in nanoseconds.</b></td><td>Pass <code>NULL</code> for the event to get <code>ETIMEDOUT</code>. 1000 ms = <code>1000000000</code> ns.</td></tr>
+  </table>
+  <p>Reference: <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html">TimerTimeout() in the QNX 8.0 C library reference</a>.</p>
+</section>
+
+<!-- 6 -->
+<section class="step" data-title="Build a bootable QNX image" data-min="4">
+  <div class="kicker">Step 6 · Build</div>
+  <h2>Cross-compile with qcc, pack with mkifs</h2>
+<pre><code>make image</code></pre>
+  <p>That runs two commands from the <a href="https://github.com/lajwithsingh/qnx-parkproof/blob/main/tutorial/lab/Makefile">Makefile</a>:</p>
+<pre><code>qcc -Vgcc_ntox86_64 -Wall -Wextra -O2 -o build/ipc-lab ipc.c
+cd build &amp;&amp; mkifs ../lab.build lab.ifs</code></pre>
+  <h3>The buildfile, line by line</h3>
+<pre><code>[image=20m]
+[virtual=x86_64,multiboot] boot = {            <span class="c"># bootable by QEMU's -kernel</span>
+    startup-x86 -D8250..115200 -zz             <span class="c"># debug output on the serial port</span>
+    PATH=/proc/boot  LD_LIBRARY_PATH=/proc/boot
+    LDQNX=/proc/boot/ldqnx-64.so.2 procnto-smp-instr   <span class="c"># the microkernel</span>
 }
-if(['#build','#test','#debug'].includes(location.hash))document.getElementById('setup').scrollIntoView()
+[+script] startup-script = {
+    devc-ser8250 -e -b115200 3f8,4             <span class="c"># serial driver: our only I/O</span>
+    reopen /dev/ser1
+    ipc-lab                                     <span class="c"># run the lab</span>
+    display_msg LAB_END                         <span class="c"># host knows we're done</span>
+}
+ldqnx-64.so.2  libc.so.6  libgcc_s.so.1  libsecpol.so.1  devc-ser8250
+ipc-lab=./ipc-lab</code></pre>
+  <div class="check"><code>build/ipc-lab</code> (an x86-64 QNX ELF) and <code>build/lab.ifs</code> (about 20 MB). No disk image, no network, no SSH.</div>
+  <div class="note">The SDK, compiler output and images are licensed to you. Keep <code>build/</code> out of public repositories.</div>
+</section>
+
+<!-- 7 -->
+<section class="step" data-title="Boot QEMU and run three cases" data-min="5">
+  <div class="kicker">Step 7 · Run</div>
+  <h2>Boot QNX three times</h2>
+<pre><code>node run.mjs          <span class="c"># 1000 ms budget</span>
+node run.mjs 250      <span class="c"># try a tighter budget</span></code></pre>
+  <p>For each mode, <a href="https://github.com/lajwithsingh/qnx-parkproof/blob/main/tutorial/lab/run.mjs">run.mjs</a> starts a fresh VM:</p>
+<pre><code>qemu-system-x86_64 -accel tcg -cpu max -m 512 -nic none \
+  -display none -monitor none -serial stdio -no-reboot -kernel build/lab.ifs</code></pre>
+  <p>It waits for <code>LAB_READY</code>, types the mode (e.g. <code>no-reply 1000</code>) into the serial console, collects the JSON lines until <code>LAB_END</code>, and validates them with <a href="https://github.com/lajwithsingh/qnx-parkproof/blob/main/tutorial/lab/check.mjs">check.mjs</a>.</p>
+  <div class="check">Output like this (PIDs and times will differ):
+<pre style="margin:8px 0 0"><code>PASS reply · QNX 8.0.0 · PID 4 to 3 · receive 1.117 ms · elapsed 2.846 ms
+PASS no-receive · QNX 8.0.0 · PID 4 to 3 · receive absent · elapsed 1001.438 ms
+PASS no-reply · QNX 8.0.0 · PID 4 to 3 · receive 1.153 ms · elapsed 1001.876 ms
+Validated all three cases. Open build/trace-1000.json in the tutorial.</code></pre></div>
+  <h3>Troubleshooting</h3>
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td><code>Guest did not finish</code></td><td>Check the last serial lines printed. Usually the image was built for the wrong target: rebuild with <code>-Vgcc_ntox86_64</code>.</td></tr>
+    <tr><td><code>spawn qemu-system-x86_64 ENOENT</code></td><td>Install <code>qemu-system-x86</code> or add it to <code>PATH</code>.</td></tr>
+    <tr><td><code>timeout before budget</code></td><td>The timer was disarmed early. Make sure nothing runs between <code>TimerTimeout</code> and <code>MsgSend</code>.</td></tr>
+    <tr><td>Hangs for 22 s</td><td>The host watchdog fired. Confirm <code>devc-ser8250</code> is in the image and serial is on <code>3f8</code>.</td></tr>
+  </table>
+</section>
+
+<!-- 8 -->
+<section class="step" data-title="Read the evidence" data-min="4">
+  <div class="kicker">Step 8 · Analyse</div>
+  <h2>Read the evidence</h2>
+  <p>These are real traces recorded on <b>QNX 8.0.0</b> in QEMU. Times are relative to the client's <code>start</code> stamp. Load your own <code>build/trace-*.json</code> to compare.</p>
+  <div class="ctl" id="bud"><button data-b="1000" class="on">Budget 1000 ms</button><button data-b="250">Budget 250 ms</button><label class="btn" style="padding:7px 12px;font-size:14px;font-weight:500">Load my trace…<input type="file" id="file" accept=".json" hidden></label></div>
+  <div class="tl" id="tl"></div>
+  <div class="legend"><span><i style="background:#2b6cb0"></i>SEND-blocked</span><span><i style="background:#8a5cf6"></i>REPLY-blocked</span><span><i style="background:var(--green)"></i>server receipt</span><span><i style="background:var(--red)"></i>timeout</span></div>
+  <div id="tlmsg" class="note" style="margin-top:14px"></div>
+  <h3>The decision table you just derived</h3>
+  <table>
+    <tr><th>Client result</th><th>Server receipt?</th><th>Conclusion</th><th>Safe action</th></tr>
+    <tr><td>ack</td><td>yes</td><td>Delivered and answered</td><td>Trust the reply</td></tr>
+    <tr><td>ETIMEDOUT</td><td>no</td><td>Never delivered: server dead or busy</td><td>Request had no effect. Retry or restart the server.</td></tr>
+    <tr><td>ETIMEDOUT</td><td>yes</td><td>Delivered, never answered</td><td>Effect <b>unknown</b>. Do not assume success or failure.</td></tr>
+  </table>
+</section>
+
+<!-- 9 -->
+<section class="step" data-title="Check your understanding" data-min="3">
+  <div class="kicker">Step 9 · Quiz</div>
+  <h2>Check your understanding</h2>
+  <div id="quiz"></div>
+  <p class="score" id="score"></p>
+  <h3>Challenge (optional)</h3>
+  <ol>
+    <li>Remove <code>_NTO_TIMEOUT_REPLY</code> from <code>flags</code>, rebuild and run <code>no-reply</code>. What happens? (Hint: the 12-second <code>alarm()</code> backstop in <code>main()</code> exists for a reason.)</li>
+    <li>Add a <code>printf</code> between <code>TimerTimeout</code> and <code>MsgSend</code>. Does the timeout still fire?</li>
+    <li>Make the server reply after 500 ms with a 250 ms budget. Which row of the decision table do you land in?</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section class="step" data-title="Apply it: ParkProof" data-min="3">
+  <div class="kicker">Step 10 · Real-world use</div>
+  <h2>How ParkProof uses this pattern</h2>
+  <p>ParkProof runs six vehicle services (Charge, Cache, AppSync, History, Display, Telemetry) as separate QNX processes. At shutdown, a runner sends each one an "off" command with exactly the client code you wrote, and each service timestamps receipt and application on its own clock.</p>
+<pre><code><span class="c">/* guest/runner.c */</span>
+<span class="k">static int</span> timer(<span class="k">int</span> flags, uint64_t allowance) {
+    <span class="k">const</span> uint64_t timeout = UINT64_C(1000000000) + allowance;
+    <span class="k">return</span> <span class="k">TimerTimeout</span>(CLOCK_MONOTONIC, flags, NULL, &amp;timeout, NULL);
+}
+<span class="k">static int</span> send_msg(<span class="k">int</span> coid, ...) {
+    <span class="k">if</span> (timer(_NTO_TIMEOUT_SEND|_NTO_TIMEOUT_REPLY, allowance) &lt; 0) <span class="k">return</span> -1;
+    <span class="k">return</span> <span class="k">MsgSend</span>(coid, msg, len, reply, size);
+}</code></pre>
+  <p>When the Display service receives "off" but never replies, ParkProof lands in the third row of your decision table: <b>effect unknown</b>. A naive tool would call that "off". ParkProof's release gate refuses to give a power verdict and blocks the software update.</p>
+  <div class="grid">
+    <div class="card"><h4>See it live</h4><ul><li><a href="../ParkProof.html">Open the dashboard</a> → <b>Inject fault</b> → <b>Display</b>. Watch PID 8 hit <code>ETIMEDOUT</code> at 1001.1 ms, then a replacement worker answer.</li></ul></div>
+    <div class="card"><h4>Read the code</h4><ul><li><a href="https://github.com/lajwithsingh/qnx-parkproof/blob/main/guest/runner.c">guest/runner.c</a></li><li><a href="https://github.com/lajwithsingh/qnx-parkproof/blob/main/api/core/release.mjs">api/core/release.mjs</a></li></ul></div>
+    <div class="card"><h4>Go further</h4><ul><li>Run the full six-service shutdown: <code>bash scripts/live.sh</code></li><li><a href="https://github.com/lajwithsingh/qnx-parkproof#readme">Project README</a></li></ul></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="step" data-title="Recap and next steps" data-min="1">
+  <div class="kicker">Step 11 · Done</div>
+  <h2>🎉 You did it</h2>
+  <p class="lede">You built a native QNX 8.0 IPC program, booted it in QEMU from a 20 MB image, and turned an ambiguous <code>ETIMEDOUT</code> into a precise diagnosis.</p>
+  <h3>What you covered</h3>
+  <ul>
+    <li>Channels, connections, <code>MsgSend</code> / <code>MsgReceive</code> / <code>MsgReply</code></li>
+    <li>SEND-blocked vs REPLY-blocked, and why a timeout must cover both</li>
+    <li>One-shot kernel timeouts with <code>TimerTimeout</code></li>
+    <li>Cross-compiling with <code>qcc</code> and building images with <code>mkifs</code></li>
+    <li>Collecting independent evidence so a system can say "unknown" honestly</li>
+  </ul>
+  <h3>Next steps</h3>
+  <ul>
+    <li><a href="exercise.html">Interactive exercise</a>: diagnose a full shutdown trace in the browser</li>
+    <li><a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/ipc.html">QNX 8.0 System Architecture: Interprocess Communication</a></li>
+    <li><a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html">mkifs utility reference</a></li>
+  </ul>
+  <p class="small" style="color:var(--sub);font-size:14px">Codelab by Lajwith Singh for the QNX Global Hackathon 2026 · MIT licence · QNX is a trademark of BlackBerry Limited.</p>
+</section>
+
+<div class="nav"><button class="btn" id="prev">← Back</button><button class="btn p" id="next">Next →</button></div>
+</main>
+</div>
+
+<script>
+// ---------- real QNX 8.0.0 traces (tutorial/trace-1000.json, trace-250.json) ----------
+const TRACES={
+ 1000:[[{"event":"open","mode":"reply","budget":1000,"os":"QNX","version":"8.0.0","server":3},{"event":"receive","server":3,"client":4,"request":42,"received":"206396537"},{"event":"ack","client":4,"request":42,"start":"205279353","end":"208124918"},{"event":"closed"}],
+       [{"event":"open","mode":"no-receive","budget":1000,"os":"QNX","version":"8.0.0","server":3},{"event":"timeout","client":4,"request":42,"start":"284420992","end":"1285859092"},{"event":"closed"}],
+       [{"event":"open","mode":"no-reply","budget":1000,"os":"QNX","version":"8.0.0","server":3},{"event":"receive","server":3,"client":4,"request":42,"received":"321434260"},{"event":"timeout","client":4,"request":42,"start":"320281607","end":"1322157746"},{"event":"closed"}]],
+ 250:[[{"event":"open","mode":"reply","budget":250,"os":"QNX","version":"8.0.0","server":3},{"event":"receive","server":3,"client":4,"request":42,"received":"225740558"},{"event":"ack","client":4,"request":42,"start":"224683976","end":"229359963"},{"event":"closed"}],
+      [{"event":"open","mode":"no-receive","budget":250,"os":"QNX","version":"8.0.0","server":3},{"event":"timeout","client":4,"request":42,"start":"185015284","end":"437559359"},{"event":"closed"}],
+      [{"event":"open","mode":"no-reply","budget":250,"os":"QNX","version":"8.0.0","server":3},{"event":"receive","server":3,"client":4,"request":42,"received":"184756697"},{"event":"timeout","client":4,"request":42,"start":"181367476","end":"435002060"},{"event":"closed"}]]};
+
+// ---------- step navigation ----------
+const steps=[...document.querySelectorAll('section.step')],toc=document.getElementById('toc');
+const KEY='pp-codelab-v1';let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch{}
+steps.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<button><span>${s.dataset.title}</span><span class="t">${s.dataset.min} min</span></button>`;li.firstChild.onclick=()=>go(i);toc.appendChild(li)});
+let cur=0;
+function go(i,push=true){
+  cur=Math.max(0,Math.min(steps.length-1,i));
+  steps.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  seen.add(cur);try{localStorage.setItem(KEY,JSON.stringify([...seen]))}catch{}
+  toc.querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('on',k===cur);b.classList.toggle('done',seen.has(k)&&k!==cur)});
+  document.getElementById('prog').style.width=(100*(cur+1)/steps.length)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  const n=document.getElementById('next');n.textContent=cur===steps.length-1?'Open the dashboard →':'Next →';
+  if(push)history.replaceState(null,'','#'+(cur+1));
+  window.scrollTo({top:0});
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>cur===steps.length-1?location.href='../ParkProof.html':go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+go((parseInt(location.hash.slice(1))||1)-1,false);
+addEventListener('hashchange',()=>go((parseInt(location.hash.slice(1))||1)-1,false));
+
+// ---------- copy buttons ----------
+document.querySelectorAll('pre').forEach(p=>{if(p.closest('.check'))return;const b=document.createElement('button');b.textContent='Copy';b.onclick=()=>{navigator.clipboard.writeText(p.querySelector('code').innerText);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)};p.appendChild(b)});
+
+// ---------- state machine simulator ----------
+const SCRIPT={
+ 'reply':[[0,'client: ConnectAttach() to server channel','g'],[1,'client: TimerTimeout(SEND|REPLY, 1 s); MsgSend(42) → SEND-blocked',''],[2,'server: MsgReceive() returns, logs receipt at +1.1 ms → client REPLY-blocked','g'],[0,'server: MsgReply(42) → client unblocked, status 0, ack = 42 (+2.8 ms)','g']],
+ 'no-receive':[[0,'client: ConnectAttach() to server channel','g'],[1,'client: TimerTimeout(SEND|REPLY, 1 s); MsgSend(42) → SEND-blocked',''],[1,'server: channel open, but never calls MsgReceive()','a'],[-1,'kernel: 1000 ms elapsed in SEND-blocked → MsgSend returns -1, errno ETIMEDOUT','r'],[-1,'server log: no receipt. Conclusion: never delivered.','a']],
+ 'no-reply':[[0,'client: ConnectAttach() to server channel','g'],[1,'client: TimerTimeout(SEND|REPLY, 1 s); MsgSend(42) → SEND-blocked',''],[2,'server: MsgReceive() returns, logs receipt at +1.2 ms → client REPLY-blocked','g'],[2,'server: decides not to call MsgReply()','a'],[-2,'kernel: 1000 ms elapsed in REPLY-blocked → MsgSend returns -1, errno ETIMEDOUT','r'],[-2,'server log: receipt present. Conclusion: delivered, effect UNKNOWN.','a']]};
+let mode='reply',pos=-1;
+function paint(){
+  const log=document.getElementById('slog');const s=SCRIPT[mode];
+  log.innerHTML=s.slice(0,pos+1).map(r=>`<div class="${r[2]}">› ${r[1]}</div>`).join('')||'<div>Press Next to start.</div>';
+  const st=pos<0?0:s[pos][0];
+  [0,1,2].forEach(k=>{const e=document.getElementById('s'+k);e.classList.toggle('act',st===k);e.classList.toggle('bad',st===-k&&k>0)});
+  document.getElementById('nx').disabled=pos>=s.length-1;
+}
+document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#scen button').forEach(x=>x.classList.toggle('on',x===b));mode=b.dataset.m;pos=-1;paint()});
+document.getElementById('nx').onclick=()=>{pos++;paint()};document.getElementById('rs').onclick=()=>{pos=-1;paint()};paint();
+
+// ---------- trace timeline ----------
+function analyse(runs){
+  return runs.map(rows=>{const h=rows[0],rx=rows.find(r=>r.event==='receive'),res=rows.find(r=>r.event==='ack'||r.event==='timeout');
+    const s=BigInt(res.start),e=BigInt(res.end);return {mode:h.mode,budget:h.budget,version:h.version,server:h.server,client:res.client,result:res.event,
+    elapsed:Number(e-s)/1e6,received:rx?Number(BigInt(rx.received)-s)/1e6:null}})}
+function draw(runs){
+  const a=analyse(runs),max=Math.max(...a.map(r=>r.elapsed))*1.06;
+  const pct=v=>Math.max(.4,100*v/max);
+  const names={'reply':'Server replies','no-receive':'Never received','no-reply':'Never replied'};
+  document.getElementById('tl').innerHTML=a.map(r=>{
+    const rec=r.received;let spans='';
+    if(rec===null) spans=`<div class="span" style="left:0;width:${pct(r.elapsed)}%;background:#2b6cb0"></div>`;
+    else spans=`<div class="span" style="left:0;width:${pct(rec)}%;background:#2b6cb0"></div><div class="span" style="left:${pct(rec)}%;width:${pct(r.elapsed-rec)}%;background:#8a5cf6"></div><div class="mk" style="left:${pct(rec)}%" data-l="received +${rec.toFixed(1)} ms"></div>`;
+    const end=r.result==='timeout'?`<div class="mk" style="left:calc(${pct(r.elapsed)}% - 3px);background:var(--red)"></div>`:'';
+    return `<div class="tlrow"><b>${names[r.mode]}</b><div class="track">${spans}${end}</div><span class="v" style="color:${r.result==='timeout'?'var(--red)':'var(--green)'}">${r.result==='timeout'?'ETIMEDOUT':'ack'} · ${r.elapsed.toFixed(1)} ms</span></div>`}).join('')+
+    `<div style="font-size:12.5px;color:var(--sub)">QNX ${a[0].version} · client PID ${a[0].client} → server PID ${a[0].server} · budget ${a[0].budget} ms · scale 0–${max.toFixed(0)} ms</div>`;
+  const nr=a[1],np=a[2];
+  document.getElementById('tlmsg').innerHTML=`Both failures time out after the budget (<b>${nr.elapsed.toFixed(1)} ms</b> and <b>${np.elapsed.toFixed(1)} ms</b>), so the client alone cannot tell them apart. The server's receipt at <b>+${np.received.toFixed(1)} ms</b> in the no-reply case is the only difference.`;
+}
+let budget=1000;draw(TRACES[1000]);
+document.querySelectorAll('#bud button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bud button').forEach(x=>x.classList.toggle('on',x===b));draw(TRACES[b.dataset.b])});
+document.getElementById('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||d.length!==3)throw 0;draw(d);document.querySelectorAll('#bud button').forEach(x=>x.classList.remove('on'))}catch{alert('Expected build/trace-<budget>.json from node run.mjs')}};
+
+// ---------- quiz ----------
+const Q=[
+ ['MsgSend() returned ETIMEDOUT and the server log has NO receipt. What happened?',['The server crashed after replying','The message was never received: the client timed out while SEND-blocked','The reply was lost on the network'],1,'Right. With no receipt, the client never left the SEND-blocked state.'],
+ ['MsgSend() returned ETIMEDOUT but the server log HAS a receipt. What may you safely conclude?',['The request had no effect','The request definitely succeeded','The effect is unknown: it was delivered but never answered'],2,'Exactly. This is why ParkProof refuses to call an unanswered "off" command "off".'],
+ ['You arm TimerTimeout with only _NTO_TIMEOUT_SEND. The server receives but never replies. What happens?',['MsgSend times out after the budget','MsgSend blocks in REPLY-blocked with no kernel timeout','The kernel replies automatically'],1,'Correct. The timeout only covers the states you list, so always include _NTO_TIMEOUT_REPLY too.'],
+ ['Where must TimerTimeout() be called?',['Once at program start','Immediately before the blocking MsgSend()','After MsgSend() returns'],1,'Yes. It is a one-shot for the next blocking kernel call.']];
+const qz=document.getElementById('quiz');let right=new Set();
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<p>${i+1}. ${q[0]}</p>`+q[1].map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}">${o}</label>`).join('')+'<div class="fb"></div>';
+ d.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{const ok=+inp.value===q[2];d.className='q '+(ok?'ok':'no');d.querySelector('.fb').innerHTML=ok?`<span style="color:var(--green)">✓ ${q[3]}</span>`:'<span style="color:var(--red)">Not quite. Revisit steps 3 and 5.</span>';ok?right.add(i):right.delete(i);document.getElementById('score').textContent=right.size+' / '+Q.length+' correct'+(right.size===Q.length?' 🎉':'')});qz.appendChild(d)});
 </script>
 </body>
 </html>

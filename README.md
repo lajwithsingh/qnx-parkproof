@@ -7,7 +7,7 @@
 |---|---|
 | 🌐 **Live page (start here, no install)** | **https://lajwithsingh.github.io/qnx-parkproof/** |
 | 🚗 **Interactive dashboard in the browser** | https://lajwithsingh.github.io/qnx-parkproof/ParkProof.html |
-| 🎓 **Codelab / tutorial** | https://lajwithsingh.github.io/qnx-parkproof/tutorial/ |
+| 🎓 **Codelab (11 steps, ~45 min)** | **https://lajwithsingh.github.io/qnx-parkproof/tutorial/**: build a QNX 8.0 MsgSend/TimerTimeout lab in C, boot it in QEMU, diagnose real traces |
 | 🎬 **Demo video (< 3 min)** | YOUTUBE_URL |
 | 🏁 **Hackathon category** | Automotive & Mobility (QNX Global Hackathon 2026) |
 | 🧰 **Built with** | QNX SDP 8.0 · `qcc` (GCC 12.2, `gcc_ntox86_64`) · `mkifs` · QEMU x86-64 · Node.js 24 · three.js |
